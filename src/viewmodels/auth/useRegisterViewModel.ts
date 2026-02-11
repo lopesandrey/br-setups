@@ -1,76 +1,31 @@
 "use client";
 
-import { useState } from "react";
 import { useRouter } from "next/navigation";
-import * as authModel from "@/models/auth.model";
+import { useRegister } from "@/hooks/useAuthService";
 import type { RegisterInput } from "@/lib/validators/auth.validator";
-import type { AsyncState } from "@/types";
-
-interface RegisterState extends AsyncState<null> {
-  success: boolean;
-  message: string | null;
-}
 
 /**
  * Register ViewModel
- * Handles registration form state and submission
+ * Handles registration form state and submission using React Query
  */
 export const useRegisterViewModel = () => {
   const router = useRouter();
-  const [state, setState] = useState<RegisterState>({
-    data: null,
-    isLoading: false,
-    error: null,
-    success: false,
-    message: null,
-  });
+  const registerMutation = useRegister();
 
   /**
    * Handle registration form submission
    */
   const handleRegister = async (data: RegisterInput) => {
-    setState({
-      data: null,
-      isLoading: true,
-      error: null,
-      success: false,
-      message: null,
-    });
-
     try {
-      const result = await authModel.register({
+      await registerMutation.mutateAsync({
         email: data.email,
         password: data.password,
         name: data.name,
         country: data.country,
       });
-
-      if (result.success) {
-        setState({
-          data: null,
-          isLoading: false,
-          error: null,
-          success: true,
-          message: result.message || "Cadastro realizado com sucesso!",
-        });
-      } else {
-        setState({
-          data: null,
-          isLoading: false,
-          error: result.error || "Erro ao criar conta",
-          success: false,
-          message: null,
-        });
-      }
-    } catch (error) {
-      console.error("Register error:", error);
-      setState({
-        data: null,
-        isLoading: false,
-        error: "Erro inesperado. Tente novamente.",
-        success: false,
-        message: null,
-      });
+      // Success is handled by mutation state
+    } catch {
+      // Error is already captured by mutation
     }
   };
 
@@ -85,21 +40,23 @@ export const useRegisterViewModel = () => {
    * Clear error state
    */
   const clearError = () => {
-    setState((prev) => ({ ...prev, error: null }));
+    registerMutation.reset();
   };
 
   /**
    * Clear success state
    */
   const clearSuccess = () => {
-    setState((prev) => ({ ...prev, success: false, message: null }));
+    registerMutation.reset();
   };
 
   return {
-    isLoading: state.isLoading,
-    error: state.error,
-    success: state.success,
-    message: state.message,
+    isLoading: registerMutation.isPending,
+    error: registerMutation.error?.message || null,
+    success: registerMutation.isSuccess,
+    message: registerMutation.isSuccess
+      ? "Verifique seu email para confirmar o cadastro"
+      : null,
     handleRegister,
     goToLogin,
     clearError,

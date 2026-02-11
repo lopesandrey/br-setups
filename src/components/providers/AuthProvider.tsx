@@ -5,11 +5,15 @@ import {
   useContext,
   useEffect,
   useState,
+  useMemo,
+  useCallback,
   type ReactNode,
 } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { createClient } from "@/lib/db/supabase";
 import type { Session } from "@supabase/supabase-js";
 import type { AuthState } from "@/types/auth.types";
+import { authKeys } from "@/hooks/useAuthService";
 
 interface AuthContextValue extends AuthState {
   signOut: () => Promise<void>;
@@ -23,8 +27,8 @@ interface AuthProviderProps {
 }
 
 /**
- * Auth Provider using Context API
- * Provides auth state to the entire app
+ * Auth Provider using Context API + React Query integration
+ * Provides auth state to the entire app and syncs with React Query cache
  */
 export const AuthProvider = ({ children }: AuthProviderProps) => {
   const [state, setState] = useState<AuthState>({
@@ -34,7 +38,17 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     isAuthenticated: false,
   });
 
-  const supabase = createClient();
+  const supabase = useMemo(() => createClient(), []);
+  const queryClient = useQueryClient();
+
+  // Sync auth state with React Query cache
+  const syncAuthWithQueryCache = useCallback(
+    (session: Session | null) => {
+      queryClient.setQueryData(authKeys.session(), session);
+      queryClient.setQueryData(authKeys.user(), session?.user ?? null);
+    },
+    [queryClient],
+  );
 
   useEffect(() => {
     // Get initial session
@@ -50,6 +64,9 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
           isLoading: false,
           isAuthenticated: !!session?.user,
         });
+
+        // Sync with React Query cache
+        syncAuthWithQueryCache(session);
       } catch (error) {
         console.error("Auth init error:", error);
         setState((prev) => ({ ...prev, isLoading: false }));
@@ -58,7 +75,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
 
     initAuth();
 
-    // Listen for auth state changes
+    // Listen for auth state changes - this is a necessary subscription
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, session) => {
@@ -68,29 +85,38 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
         isLoading: false,
         isAuthenticated: !!session?.user,
       });
+
+      // Sync with React Query cache on any auth change
+      syncAuthWithQueryCache(session);
     });
 
     return () => {
       subscription.unsubscribe();
     };
-  }, [supabase.auth]);
+  }, [supabase.auth, syncAuthWithQueryCache]);
 
-  const signOut = async () => {
+  const signOut = useCallback(async () => {
     await supabase.auth.signOut();
-  };
+    // Invalidate all auth-related queries
+    queryClient.invalidateQueries({ queryKey: authKeys.all });
+  }, [supabase.auth, queryClient]);
 
-  const refreshSession = async () => {
+  const refreshSession = useCallback(async () => {
     const {
       data: { session },
     } = await supabase.auth.refreshSession();
-    return session;
-  };
 
-  return (
-    <AuthContext.Provider value={{ ...state, signOut, refreshSession }}>
-      {children}
-    </AuthContext.Provider>
+    // Sync refreshed session with cache
+    syncAuthWithQueryCache(session);
+    return session;
+  }, [supabase.auth, syncAuthWithQueryCache]);
+
+  const value = useMemo(
+    () => ({ ...state, signOut, refreshSession }),
+    [state, signOut, refreshSession],
   );
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 };
 
 /**

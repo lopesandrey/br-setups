@@ -1,60 +1,30 @@
 "use client";
 
-import { useState } from "react";
 import { useRouter } from "next/navigation";
-import * as authModel from "@/models/auth.model";
+import { useLogin } from "@/hooks/useAuthService";
 import type { LoginInput } from "@/lib/validators/auth.validator";
-import type { AsyncState } from "@/types";
-
-interface LoginState extends AsyncState<null> {
-  success: boolean;
-}
 
 /**
  * Login ViewModel
- * Handles login form state and submission
+ * Handles login form state and submission using React Query
  */
 export const useLoginViewModel = () => {
   const router = useRouter();
-  const [state, setState] = useState<LoginState>({
-    data: null,
-    isLoading: false,
-    error: null,
-    success: false,
-  });
+  const loginMutation = useLogin();
 
   /**
    * Handle login form submission
    */
   const handleLogin = async (data: LoginInput) => {
-    setState({ data: null, isLoading: true, error: null, success: false });
-
     try {
-      const result = await authModel.login(data);
+      const result = await loginMutation.mutateAsync(data);
 
-      if (result.success) {
-        setState({ data: null, isLoading: false, error: null, success: true });
-
-        // Redirect to dashboard or intended page
-        const redirectTo = result.data?.redirectTo || "/dashboard";
-        router.push(redirectTo);
-        router.refresh(); // Refresh server components to get new session
-      } else {
-        setState({
-          data: null,
-          isLoading: false,
-          error: result.error || "Erro ao fazer login",
-          success: false,
-        });
-      }
-    } catch (error) {
-      console.error("Login error:", error);
-      setState({
-        data: null,
-        isLoading: false,
-        error: "Erro inesperado. Tente novamente.",
-        success: false,
-      });
+      // Redirect to dashboard or intended page
+      const redirectTo = result?.redirectTo || "/dashboard";
+      router.push(redirectTo);
+      router.refresh(); // Refresh server components to get new session
+    } catch {
+      // Error is already captured by mutation
     }
   };
 
@@ -62,13 +32,13 @@ export const useLoginViewModel = () => {
    * Clear error state
    */
   const clearError = () => {
-    setState((prev) => ({ ...prev, error: null }));
+    loginMutation.reset();
   };
 
   return {
-    isLoading: state.isLoading,
-    error: state.error,
-    success: state.success,
+    isLoading: loginMutation.isPending,
+    error: loginMutation.error?.message || null,
+    success: loginMutation.isSuccess,
     handleLogin,
     clearError,
   };

@@ -2,25 +2,15 @@
 
 import { SetupUploadForm } from "@/components/features/setup/SetupUploadForm";
 import { useAuthContext } from "@/components/providers/AuthProvider";
-import { useRouter } from "next/navigation";
-import { useEffect } from "react";
 
 /**
  * Upload Setup page
- * Protected route - requires authentication
+ * Protected route - middleware handles authentication redirect
  */
 export default function UploadPage() {
   const { user, isLoading } = useAuthContext();
-  const router = useRouter();
 
-  // Redirect to login if not authenticated
-  useEffect(() => {
-    if (!isLoading && !user) {
-      router.push("/login?redirect=/upload");
-    }
-  }, [user, isLoading, router]);
-
-  // Show loading state
+  // Show loading state while checking auth
   if (isLoading) {
     return (
       <div className="container mx-auto py-8 flex justify-center">
@@ -29,7 +19,8 @@ export default function UploadPage() {
     );
   }
 
-  // Don't render form if not authenticated
+  // Middleware handles redirect, but we still guard the render
+  // This prevents flash of content before middleware redirect
   if (!user) {
     return null;
   }

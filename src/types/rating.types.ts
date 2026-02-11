@@ -1,50 +1,29 @@
 /**
- * Rating value type (1-5 stars)
+ * Rating type definitions
  */
-export type RatingValue = 1 | 2 | 3 | 4 | 5;
 
 /**
- * Rating type (from ratings table)
+ * Rating entity from database
  */
 export interface Rating {
-  id: string;
-  setupId: string;
-  userId: string;
-  stars: RatingValue;
-  comment: string | null;
-  createdAt: Date;
-  updatedAt: Date;
-}
-
-/**
- * Rating insert type (for creating new ratings)
- */
-export interface RatingInsert {
-  setupId: string;
-  userId: string;
-  stars: RatingValue;
-  comment?: string;
-}
-
-/**
- * Rating update type (for updating ratings)
- */
-export interface RatingUpdate {
-  stars?: RatingValue;
-  comment?: string;
-}
-
-/**
- * Rating from database (snake_case)
- */
-export interface RatingRow {
   id: string;
   setup_id: string;
   user_id: string;
   stars: number;
-  comment: string | null;
+  comment?: string | null;
   created_at: string;
   updated_at: string;
+}
+
+/**
+ * Rating with user info for display
+ */
+export interface RatingWithUser extends Rating {
+  user?: {
+    id: string;
+    name: string;
+    country: string;
+  };
 }
 
 /**
@@ -53,25 +32,45 @@ export interface RatingRow {
 export interface RatingStats {
   average: number;
   count: number;
-  distribution: Record<RatingValue, number>;
+  userRating?: number | null;
+  distribution: {
+    1: number;
+    2: number;
+    3: number;
+    4: number;
+    5: number;
+  };
 }
 
 /**
- * Rating labels in Portuguese
+ * Input for creating/updating a rating
  */
-export const RATING_LABELS: Record<RatingValue, string> = {
-  1: "Muito ruim",
-  2: "Ruim",
-  3: "Regular",
-  4: "Bom",
-  5: "Excelente",
-} as const;
+export interface RatingInput {
+  setupId: string;
+  stars: number;
+  comment?: string;
+}
 
 /**
- * Rating constants
+ * Response from rating API
  */
-export const RATING = {
-  MIN_STARS: 1,
-  MAX_STARS: 5,
-  DEFAULT_STARS: 3,
-} as const;
+export interface RatingResponse {
+  success: boolean;
+  data?: Rating;
+  error?: string;
+  message?: string;
+}
+
+/**
+ * Response from rating stats API
+ */
+export interface RatingStatsResponse {
+  success: boolean;
+  data?: RatingStats;
+  error?: string;
+}
+
+/**
+ * Star value type (1-5)
+ */
+export type StarValue = 1 | 2 | 3 | 4 | 5;

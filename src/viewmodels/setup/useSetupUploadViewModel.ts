@@ -2,7 +2,9 @@
 
 import { useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
+import { useQueryClient } from "@tanstack/react-query";
 import * as setupModel from "@/models/setup.model";
+import { useCreateSetup, setupKeys } from "@/hooks/useSetupService";
 import { validateFile } from "@/lib/validators/file.validator";
 import { UPLOAD_STATUS, type UploadStatus } from "@/constants/file.constants";
 import type { Setup } from "@/types";
@@ -41,9 +43,13 @@ const isDevelopment = (): boolean => {
  * Setup Upload ViewModel
  * Handles file upload and setup creation flow
  * Supports both local (development) and R2 (production) uploads
+ * Uses React Query for cache invalidation
  */
 export const useSetupUploadViewModel = () => {
   const router = useRouter();
+  const queryClient = useQueryClient();
+  const createSetupMutation = useCreateSetup();
+
   const [state, setState] = useState<UploadState>({
     status: UPLOAD_STATUS.IDLE,
     progress: 0,
@@ -116,32 +122,32 @@ export const useSetupUploadViewModel = () => {
       return false;
     }
 
-    // Create setup in database with the local file URL
-    const createResult = await setupModel.createSetup({
-      ...formData,
-      fileName: uploadResult.data.fileName,
-      fileSize: uploadResult.data.fileSize,
-      fileType: uploadResult.data.fileType,
-      fileUrl: uploadResult.data.url,
-    });
+    // Create setup in database with the local file URL using mutation
+    try {
+      const setup = await createSetupMutation.mutateAsync({
+        ...formData,
+        fileName: uploadResult.data.fileName,
+        fileSize: uploadResult.data.fileSize,
+        fileType: uploadResult.data.fileType,
+        fileUrl: uploadResult.data.url,
+      });
 
-    if (!createResult.success || !createResult.data) {
+      // Success!
+      setState({
+        status: UPLOAD_STATUS.SUCCESS,
+        progress: 100,
+        error: null,
+        setup,
+      });
+      return true;
+    } catch (error) {
       setState((prev) => ({
         ...prev,
         status: UPLOAD_STATUS.ERROR,
-        error: createResult.error || "Erro ao criar setup",
+        error: (error as Error).message || "Erro ao criar setup",
       }));
       return false;
     }
-
-    // Success!
-    setState({
-      status: UPLOAD_STATUS.SUCCESS,
-      progress: 100,
-      error: null,
-      setup: createResult.data,
-    });
-    return true;
   };
 
   /**
@@ -199,31 +205,31 @@ export const useSetupUploadViewModel = () => {
     // Build file URL from the key
     const fileUrl = `${process.env.NEXT_PUBLIC_R2_PUBLIC_URL || ""}/${urlResult.data.key}`;
 
-    const createResult = await setupModel.createSetup({
-      ...formData,
-      fileName: selectedFile.name,
-      fileSize: selectedFile.size,
-      fileType: selectedFile.type || "application/octet-stream",
-      fileUrl,
-    });
+    try {
+      const setup = await createSetupMutation.mutateAsync({
+        ...formData,
+        fileName: selectedFile.name,
+        fileSize: selectedFile.size,
+        fileType: selectedFile.type || "application/octet-stream",
+        fileUrl,
+      });
 
-    if (!createResult.success || !createResult.data) {
+      // Success!
+      setState({
+        status: UPLOAD_STATUS.SUCCESS,
+        progress: 100,
+        error: null,
+        setup,
+      });
+      return true;
+    } catch (error) {
       setState((prev) => ({
         ...prev,
         status: UPLOAD_STATUS.ERROR,
-        error: createResult.error || "Erro ao criar setup",
+        error: (error as Error).message || "Erro ao criar setup",
       }));
       return false;
     }
-
-    // Success!
-    setState({
-      status: UPLOAD_STATUS.SUCCESS,
-      progress: 100,
-      error: null,
-      setup: createResult.data,
-    });
-    return true;
   };
 
   /**
@@ -251,10 +257,13 @@ export const useSetupUploadViewModel = () => {
 
       try {
         // Choose upload method based on environment
-        if (isDevelopment()) {
-          await uploadLocally(formData, file);
-        } else {
-          await uploadToR2(formData, file);
+        const success = isDevelopment()
+          ? await uploadLocally(formData, file)
+          : await uploadToR2(formData, file);
+
+        // Invalidate setup list cache on success
+        if (success) {
+          queryClient.invalidateQueries({ queryKey: setupKeys.lists() });
         }
       } catch (error) {
         console.error("Upload error:", error);
@@ -265,7 +274,8 @@ export const useSetupUploadViewModel = () => {
         }));
       }
     },
-    [file],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [file, queryClient],
   );
 
   /**

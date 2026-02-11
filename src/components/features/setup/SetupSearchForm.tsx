@@ -219,16 +219,16 @@ export const SetupSearchForm = ({
               <div className="space-y-2">
                 <Label>Avaliação mínima</Label>
                 <Select
-                  value={watch("minRating")?.toString() || ""}
+                  value={watch("minRating")?.toString() || "_any"}
                   onValueChange={(value) =>
-                    setValue("minRating", value ? parseFloat(value) : undefined)
+                    setValue("minRating", value === "_any" ? undefined : parseFloat(value))
                   }
                 >
                   <SelectTrigger>
                     <SelectValue placeholder="Qualquer avaliação" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="">Qualquer avaliação</SelectItem>
+                    <SelectItem value="_any">Qualquer avaliação</SelectItem>
                     <SelectItem value="4">4+ estrelas</SelectItem>
                     <SelectItem value="3">3+ estrelas</SelectItem>
                     <SelectItem value="2">2+ estrelas</SelectItem>

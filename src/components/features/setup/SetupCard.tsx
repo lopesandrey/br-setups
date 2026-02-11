@@ -14,7 +14,6 @@ import { RatingDisplay } from "@/components/features/rating/RatingDisplay";
 
 interface SetupCardProps {
   setup: SetupWithAuthor;
-  onDownload?: (id: string) => void;
 }
 
 /**
@@ -45,20 +44,15 @@ const formatNumber = (num: number): string => {
 /**
  * SetupCard component
  * Displays a setup in a card format for the list view
+ * Click on card to view details and download
  */
-export const SetupCard = ({ setup, onDownload }: SetupCardProps) => {
-  const handleDownloadClick = (e: React.MouseEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    onDownload?.(setup.id);
-  };
-
+export const SetupCard = ({ setup }: SetupCardProps) => {
   return (
-    <Link href={`/setups/${setup.id}`} className="group">
-      <Card className="h-full transition-all hover:shadow-lg hover:border-primary/50 cursor-pointer relative">
+    <Link href={`/setups/${setup.id}`} className="group block">
+      <Card className="h-full transition-all hover:shadow-lg hover:border-primary/50 cursor-pointer">
         <CardHeader className="pb-2">
           <div className="flex items-start justify-between gap-2">
-            <h3 className="font-semibold text-lg line-clamp-2 flex-1">
+            <h3 className="font-semibold text-lg line-clamp-2 flex-1 group-hover:text-primary transition-colors">
               {setup.title}
             </h3>
             <div className="shrink-0">
@@ -143,17 +137,6 @@ export const SetupCard = ({ setup, onDownload }: SetupCardProps) => {
             </div>
           </div>
         </CardFooter>
-
-        {/* Download button overlay */}
-        {onDownload && (
-          <button
-            onClick={handleDownloadClick}
-            className="absolute bottom-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity bg-secondary text-secondary-foreground px-3 py-1.5 rounded-md text-sm flex items-center gap-1 hover:bg-secondary/80"
-          >
-            <Download className="h-4 w-4" />
-            Download
-          </button>
-        )}
       </Card>
     </Link>
   );

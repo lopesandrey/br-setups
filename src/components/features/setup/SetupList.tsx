@@ -16,7 +16,6 @@ interface SetupListProps {
   hasPrevPage: boolean;
   onNextPage: () => void;
   onPrevPage: () => void;
-  onDownload?: (id: string) => void;
 }
 
 /**
@@ -34,7 +33,6 @@ export const SetupList = ({
   hasPrevPage,
   onNextPage,
   onPrevPage,
-  onDownload,
 }: SetupListProps) => {
   // Loading state
   if (isLoading && setups.length === 0) {
@@ -74,7 +72,7 @@ export const SetupList = ({
       {/* Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {setups.map((setup) => (
-          <SetupCard key={setup.id} setup={setup} onDownload={onDownload} />
+          <SetupCard key={setup.id} setup={setup} />
         ))}
       </div>
 

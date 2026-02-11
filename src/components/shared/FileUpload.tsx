@@ -135,7 +135,7 @@ export const FileUpload = ({
           "border-2 border-dashed rounded-lg cursor-pointer transition-colors",
           "hover:bg-muted/50",
           isDragging && "border-primary bg-primary/5",
-          displayError && "border-red-500",
+          displayError && "border-destructive",
           disabled && "opacity-50 cursor-not-allowed",
           !isDragging && !displayError && "border-muted-foreground/25",
         )}
@@ -214,7 +214,7 @@ export const FileUpload = ({
       </div>
 
       {/* Error message */}
-      {displayError && <p className="text-sm text-red-500">{displayError}</p>}
+      {displayError && <p className="text-sm text-destructive">{displayError}</p>}
     </div>
   );
 };

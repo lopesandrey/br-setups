@@ -50,7 +50,7 @@ export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   // Protected routes - redirect to login if not authenticated
-  const protectedRoutes = ["/dashboard", "/upload", "/profile"];
+  const protectedRoutes = ["/setups", "/upload", "/profile"];
   const isProtectedRoute = protectedRoutes.some((route) =>
     pathname.startsWith(route),
   );
@@ -61,12 +61,12 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(redirectUrl);
   }
 
-  // Auth routes - redirect to dashboard if already authenticated
+  // Auth routes - redirect to setups if already authenticated
   const authRoutes = ["/login", "/register"];
   const isAuthRoute = authRoutes.includes(pathname);
 
   if (isAuthRoute && session) {
-    return NextResponse.redirect(new URL("/dashboard", request.url));
+    return NextResponse.redirect(new URL("/setups", request.url));
   }
 
   return response;

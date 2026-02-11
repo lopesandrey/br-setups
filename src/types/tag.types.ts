@@ -35,21 +35,3 @@ export interface TagRow {
   usage_count: number;
   created_at: string;
 }
-
-/**
- * Favorite type (from favorites table)
- */
-export interface Favorite {
-  userId: string;
-  setupId: string;
-  createdAt: Date;
-}
-
-/**
- * Favorite from database (snake_case)
- */
-export interface FavoriteRow {
-  user_id: string;
-  setup_id: string;
-  created_at: string;
-}

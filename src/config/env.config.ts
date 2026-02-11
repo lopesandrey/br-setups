@@ -115,7 +115,7 @@ export const env = {
   },
   app: {
     url: process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000",
-    name: process.env.NEXT_PUBLIC_APP_NAME || "Racing Setups",
+    name: process.env.NEXT_PUBLIC_APP_NAME || "BR Setups",
     environment: getEnvironment(),
     isDev: process.env.NODE_ENV === "development",
     isProd: process.env.NODE_ENV === "production",

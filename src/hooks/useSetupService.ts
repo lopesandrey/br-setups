@@ -17,9 +17,22 @@ export const setupKeys = {
 };
 
 /**
- * Hook to fetch setup list with filters
+ * Options for useSetups hook
  */
-export const useSetups = (filters: SetupListFilters = {}) => {
+interface UseSetupsOptions {
+  enabled?: boolean;
+}
+
+/**
+ * Hook to fetch setup list with filters
+ * Only executes when enabled is true (default: true)
+ */
+export const useSetups = (
+  filters: SetupListFilters = {},
+  options: UseSetupsOptions = {},
+) => {
+  const { enabled = true } = options;
+
   return useQuery({
     queryKey: setupKeys.list(filters),
     queryFn: async () => {
@@ -29,6 +42,7 @@ export const useSetups = (filters: SetupListFilters = {}) => {
       }
       return result.data!;
     },
+    enabled,
   });
 };
 

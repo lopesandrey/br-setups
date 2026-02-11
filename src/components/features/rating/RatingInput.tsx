@@ -147,7 +147,7 @@ export const RatingInput = ({
         )}
 
         {/* Error message */}
-        {error && <p className="text-xs text-red-500 mt-2">{error}</p>}
+        {error && <p className="text-xs text-destructive mt-2">{error}</p>}
 
         {/* Success message */}
         {success && (

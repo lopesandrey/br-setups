@@ -1,7 +1,7 @@
 import { LoginForm } from "@/components/features/auth/LoginForm";
 
 export const metadata = {
-  title: "Login - Racing Setups",
+  title: "Login - BR Setups",
   description: "Entre na sua conta para acessar seus setups",
 };
 

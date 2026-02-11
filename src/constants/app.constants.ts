@@ -6,7 +6,6 @@ export const APP_ROUTES = {
   HOME: "/",
   LOGIN: "/login",
   REGISTER: "/register",
-  DASHBOARD: "/dashboard",
   SETUPS: "/setups",
   SETUP_DETAIL: (id: string) => `/setups/${id}`,
   UPLOAD: "/upload",
@@ -16,7 +15,7 @@ export const APP_ROUTES = {
 /**
  * Routes that require authentication
  */
-export const PROTECTED_ROUTES = ["/dashboard", "/upload", "/profile"] as const;
+export const PROTECTED_ROUTES = ["/setups", "/upload", "/profile"] as const;
 
 /**
  * Authentication routes (redirect if already logged in)
@@ -27,7 +26,7 @@ export const AUTH_ROUTES = ["/login", "/register"] as const;
  * Application metadata
  */
 export const APP_META = {
-  NAME: process.env.NEXT_PUBLIC_APP_NAME || "Racing Setups",
+  NAME: process.env.NEXT_PUBLIC_APP_NAME || "BR Setups",
   DESCRIPTION:
     "Platform for racing simulator users to share and download car setups",
   URL: process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000",

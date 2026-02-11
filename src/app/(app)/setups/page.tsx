@@ -62,7 +62,7 @@ export default function SetupsPage() {
           <div className="text-center space-y-2">
             <h1 className="text-3xl font-bold">Encontrar Setups</h1>
             <p className="text-muted-foreground">
-              Selecione um simulador para começar a buscar setups da comunidade
+              Preencha os campos obrigatórios para buscar setups da comunidade
             </p>
           </div>
 
@@ -76,8 +76,8 @@ export default function SetupsPage() {
           <div className="flex items-center gap-3 p-4 bg-muted rounded-lg">
             <Search className="h-5 w-5 text-muted-foreground shrink-0" />
             <p className="text-sm text-muted-foreground">
-              Para ver os setups disponíveis, você precisa selecionar pelo menos
-              um simulador. Isso ajuda a mostrar apenas setups relevantes para
+              Para ver os setups disponíveis, você precisa informar o simulador,
+              carro e pista. Isso ajuda a mostrar apenas setups relevantes para
               você.
             </p>
           </div>
@@ -124,27 +124,46 @@ export default function SetupsPage() {
             </Select>
           </div>
 
+          {/* Missing required filters state */}
+          {!viewModel.hasRequiredFilters && (
+            <div className="flex flex-col items-center justify-center py-12 text-center">
+              <Search className="h-12 w-12 text-muted-foreground mb-4" />
+              <h3 className="text-lg font-semibold">
+                Preencha os campos obrigatórios
+              </h3>
+              <p className="text-muted-foreground">
+                Para buscar setups, é necessário informar o simulador, carro e
+                pista.
+              </p>
+            </div>
+          )}
+
           {/* Loading state */}
-          {viewModel.isLoading && (
+          {viewModel.hasRequiredFilters && viewModel.isLoading && (
             <div className="flex items-center justify-center py-12">
               <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
             </div>
           )}
 
           {/* Error state */}
-          {viewModel.error && !viewModel.isLoading && (
-            <div className="flex flex-col items-center justify-center py-12 text-center">
-              <AlertCircle className="h-12 w-12 text-destructive mb-4" />
-              <h3 className="text-lg font-semibold">Erro ao carregar setups</h3>
-              <p className="text-muted-foreground mb-4">{viewModel.error}</p>
-              <Button onClick={() => viewModel.refresh()}>
-                Tentar novamente
-              </Button>
-            </div>
-          )}
+          {viewModel.hasRequiredFilters &&
+            viewModel.error &&
+            !viewModel.isLoading && (
+              <div className="flex flex-col items-center justify-center py-12 text-center">
+                <AlertCircle className="h-12 w-12 text-destructive mb-4" />
+                <h3 className="text-lg font-semibold">
+                  Erro ao carregar setups
+                </h3>
+                <p className="text-muted-foreground mb-4">{viewModel.error}</p>
+                <Button onClick={() => viewModel.refresh()}>
+                  Tentar novamente
+                </Button>
+              </div>
+            )}
 
           {/* Empty state */}
-          {!viewModel.isLoading &&
+          {viewModel.hasRequiredFilters &&
+            !viewModel.isLoading &&
             !viewModel.error &&
             viewModel.setups.length === 0 && (
               <div className="flex flex-col items-center justify-center py-12 text-center">
@@ -159,7 +178,8 @@ export default function SetupsPage() {
             )}
 
           {/* Results grid */}
-          {!viewModel.isLoading &&
+          {viewModel.hasRequiredFilters &&
+            !viewModel.isLoading &&
             !viewModel.error &&
             viewModel.setups.length > 0 && (
               <>

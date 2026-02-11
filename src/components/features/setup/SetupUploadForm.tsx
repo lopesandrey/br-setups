@@ -143,7 +143,7 @@ export const SetupUploadForm = () => {
         <CardContent className="space-y-6">
           {/* Global Error */}
           {error && (
-            <div className="p-3 text-sm text-red-500 bg-red-50 border border-red-200 rounded-md">
+            <div className="p-3 text-sm text-destructive bg-destructive/10 border border-destructive/20 rounded-md">
               {error}
             </div>
           )}
@@ -169,7 +169,7 @@ export const SetupUploadForm = () => {
               {...register("title")}
             />
             {errors.title && (
-              <p className="text-sm text-red-500">{errors.title.message}</p>
+              <p className="text-sm text-destructive">{errors.title.message}</p>
             )}
           </div>
 
@@ -184,7 +184,7 @@ export const SetupUploadForm = () => {
               {...register("description")}
             />
             {errors.description && (
-              <p className="text-sm text-red-500">
+              <p className="text-sm text-destructive">
                 {errors.description.message}
               </p>
             )}
@@ -210,7 +210,7 @@ export const SetupUploadForm = () => {
               </SelectContent>
             </Select>
             {errors.simulator && (
-              <p className="text-sm text-red-500">{errors.simulator.message}</p>
+              <p className="text-sm text-destructive">{errors.simulator.message}</p>
             )}
           </div>
 
@@ -225,7 +225,7 @@ export const SetupUploadForm = () => {
               {...register("car")}
             />
             {errors.car && (
-              <p className="text-sm text-red-500">{errors.car.message}</p>
+              <p className="text-sm text-destructive">{errors.car.message}</p>
             )}
           </div>
 
@@ -240,7 +240,7 @@ export const SetupUploadForm = () => {
               {...register("track")}
             />
             {errors.track && (
-              <p className="text-sm text-red-500">{errors.track.message}</p>
+              <p className="text-sm text-destructive">{errors.track.message}</p>
             )}
           </div>
 

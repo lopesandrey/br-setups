@@ -12,8 +12,8 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       <footer className="border-t py-6 bg-card">
         <div className="container mx-auto px-4 text-center text-sm text-muted-foreground">
           <p>
-            © {new Date().getFullYear()} Racing Setups. Feito para a comunidade
-            de sim racing.
+            © {new Date().getFullYear()} BR Setups. Feito para a comunidade de
+            sim racing.
           </p>
         </div>
       </footer>

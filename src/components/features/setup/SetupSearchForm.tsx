@@ -29,9 +29,9 @@ import type { SetupFilters, SetupCondition } from "@/types";
 // Validation schema
 const searchSchema = z.object({
   simulator: z.string().min(1, "Selecione um simulador"),
+  car: z.string().min(1, "Informe o carro"),
+  track: z.string().min(1, "Informe a pista"),
   search: z.string().optional(),
-  car: z.string().optional(),
-  track: z.string().optional(),
   minRating: z.number().min(0).max(5).optional(),
   conditions: z.array(z.string()).optional(),
 });
@@ -117,10 +117,9 @@ export const SetupSearchForm = ({
     setSelectedConditions([]);
   };
 
+  // Count only advanced filters (not required ones)
   const activeFilterCount = [
     watch("search"),
-    watch("car"),
-    watch("track"),
     watch("minRating"),
     selectedConditions.length > 0,
   ].filter(Boolean).length;
@@ -139,7 +138,7 @@ export const SetupSearchForm = ({
           <div className="space-y-2">
             <Label htmlFor="simulator" className="flex items-center gap-1">
               Simulador
-              <span className="text-red-500">*</span>
+              <span className="text-emerald-500">*</span>
             </Label>
             <Select
               value={selectedSimulator}
@@ -162,18 +161,42 @@ export const SetupSearchForm = ({
               </SelectContent>
             </Select>
             {errors.simulator && (
-              <p className="text-sm text-red-500">{errors.simulator.message}</p>
+              <p className="text-sm text-destructive">
+                {errors.simulator.message}
+              </p>
             )}
           </div>
 
-          {/* Optional: Search text */}
+          {/* Required: Car */}
           <div className="space-y-2">
-            <Label htmlFor="search">Buscar por título ou descrição</Label>
+            <Label htmlFor="car" className="flex items-center gap-1">
+              Carro
+              <span className="text-emerald-500">*</span>
+            </Label>
             <Input
-              id="search"
-              placeholder="Ex: setup de corrida, quali..."
-              {...register("search")}
+              id="car"
+              placeholder="Ex: Porsche 911, BMW M4..."
+              {...register("car")}
             />
+            {errors.car && (
+              <p className="text-sm text-destructive">{errors.car.message}</p>
+            )}
+          </div>
+
+          {/* Required: Track */}
+          <div className="space-y-2">
+            <Label htmlFor="track" className="flex items-center gap-1">
+              Pista
+              <span className="text-emerald-500">*</span>
+            </Label>
+            <Input
+              id="track"
+              placeholder="Ex: Monza, Spa, Interlagos..."
+              {...register("track")}
+            />
+            {errors.track && (
+              <p className="text-sm text-destructive">{errors.track.message}</p>
+            )}
           </div>
 
           {/* Advanced filters */}
@@ -197,21 +220,13 @@ export const SetupSearchForm = ({
               </Button>
             </CollapsibleTrigger>
             <CollapsibleContent className="space-y-4 pt-4">
-              {/* Car filter - free text input */}
+              {/* Optional: Search text */}
               <div className="space-y-2">
-                <Label>Carro</Label>
+                <Label htmlFor="search">Buscar por título ou descrição</Label>
                 <Input
-                  placeholder="Ex: Porsche 911, BMW M4..."
-                  {...register("car")}
-                />
-              </div>
-
-              {/* Track filter - free text input */}
-              <div className="space-y-2">
-                <Label>Pista</Label>
-                <Input
-                  placeholder="Ex: Monza, Spa, Interlagos..."
-                  {...register("track")}
+                  id="search"
+                  placeholder="Ex: setup de corrida, quali..."
+                  {...register("search")}
                 />
               </div>
 
@@ -221,7 +236,10 @@ export const SetupSearchForm = ({
                 <Select
                   value={watch("minRating")?.toString() || "_any"}
                   onValueChange={(value) =>
-                    setValue("minRating", value === "_any" ? undefined : parseFloat(value))
+                    setValue(
+                      "minRating",
+                      value === "_any" ? undefined : parseFloat(value),
+                    )
                   }
                 >
                   <SelectTrigger>

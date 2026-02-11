@@ -1,7 +1,7 @@
 import { RegisterForm } from "@/components/features/auth/RegisterForm";
 
 export const metadata = {
-  title: "Cadastro - Racing Setups",
+  title: "Cadastro - BR Setups",
   description: "Crie sua conta para compartilhar seus setups",
 };
 

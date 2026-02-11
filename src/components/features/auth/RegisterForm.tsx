@@ -117,7 +117,7 @@ export const RegisterForm = () => {
         <CardContent className="space-y-4">
           {/* Global Error */}
           {error && (
-            <div className="p-3 text-sm text-red-500 bg-red-50 border border-red-200 rounded-md">
+            <div className="p-3 text-sm text-destructive bg-destructive/10 border border-destructive/20 rounded-md">
               {error}
             </div>
           )}
@@ -134,7 +134,7 @@ export const RegisterForm = () => {
               {...register("name")}
             />
             {errors.name && (
-              <p className="text-sm text-red-500">{errors.name.message}</p>
+              <p className="text-sm text-destructive">{errors.name.message}</p>
             )}
           </div>
 
@@ -150,7 +150,7 @@ export const RegisterForm = () => {
               {...register("email")}
             />
             {errors.email && (
-              <p className="text-sm text-red-500">{errors.email.message}</p>
+              <p className="text-sm text-destructive">{errors.email.message}</p>
             )}
           </div>
 
@@ -174,7 +174,7 @@ export const RegisterForm = () => {
               </SelectContent>
             </Select>
             {errors.country && (
-              <p className="text-sm text-red-500">{errors.country.message}</p>
+              <p className="text-sm text-destructive">{errors.country.message}</p>
             )}
           </div>
 
@@ -190,7 +190,7 @@ export const RegisterForm = () => {
               {...register("password")}
             />
             {errors.password && (
-              <p className="text-sm text-red-500">{errors.password.message}</p>
+              <p className="text-sm text-destructive">{errors.password.message}</p>
             )}
             <p className="text-xs text-muted-foreground">
               Mínimo 8 caracteres, com maiúscula, minúscula e número
@@ -209,7 +209,7 @@ export const RegisterForm = () => {
               {...register("confirmPassword")}
             />
             {errors.confirmPassword && (
-              <p className="text-sm text-red-500">
+              <p className="text-sm text-destructive">
                 {errors.confirmPassword.message}
               </p>
             )}

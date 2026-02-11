@@ -77,8 +77,17 @@ export const useSetupListViewModel = (
     [filters, page, pageSize, sortBy, sortOrder],
   );
 
-  // Use React Query hook
-  const { data, isLoading, isFetching, error, refetch } = useSetups(apiFilters);
+  // Check if required filters are set (simulator, car AND track must be selected)
+  const hasRequiredFilters = useMemo(
+    () => Boolean(filters.simulator && filters.car && filters.track),
+    [filters.simulator, filters.car, filters.track],
+  );
+
+  // Use React Query hook - only enabled when required filters are set
+  const { data, isLoading, isFetching, error, refetch } = useSetups(
+    apiFilters,
+    { enabled: hasRequiredFilters },
+  );
 
   /**
    * Update a single filter
@@ -190,6 +199,7 @@ export const useSetupListViewModel = (
     hasPrevPage,
     isEmpty,
     hasFilters,
+    hasRequiredFilters,
 
     // Actions
     updateFilter,

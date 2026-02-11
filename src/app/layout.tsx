@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { QueryProvider } from "@/components/providers/QueryProvider";
 import { AuthProvider } from "@/components/providers/AuthProvider";
@@ -15,10 +15,56 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+/**
+ * Default metadata for SEO
+ */
 export const metadata: Metadata = {
-  title: "Racing Setups - Compartilhe seus setups de simulador",
+  title: {
+    default: "BR Setups - Compartilhe seus setups de simulador",
+    template: "%s | BR Setups",
+  },
   description:
-    "Plataforma para compartilhar e baixar setups de carros para simuladores de corrida",
+    "Plataforma para compartilhar e baixar setups de carros para simuladores de corrida. Encontre configurações para Assetto Corsa, iRacing, ACC e mais.",
+  keywords: [
+    "racing setups",
+    "simulador de corrida",
+    "assetto corsa",
+    "iracing",
+    "acc",
+    "configurações",
+    "setup",
+    "sim racing",
+  ],
+  authors: [{ name: "BR Setups Community" }],
+  creator: "BR Setups",
+  publisher: "BR Setups",
+  robots: {
+    index: true,
+    follow: true,
+  },
+  openGraph: {
+    type: "website",
+    locale: "pt_BR",
+    siteName: "BR Setups",
+    title: "BR Setups - Compartilhe seus setups de simulador",
+    description:
+      "Plataforma para compartilhar e baixar setups de carros para simuladores de corrida.",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "BR Setups",
+    description:
+      "Compartilhe e baixe setups de carros para simuladores de corrida.",
+  },
+};
+
+/**
+ * Viewport configuration
+ */
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: "#1a1a2e",
 };
 
 export default function RootLayout({

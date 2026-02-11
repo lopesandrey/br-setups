@@ -17,8 +17,8 @@ export const RATING_LABELS: Record<number, string> = {
 } as const;
 
 export const RATING_COLORS: Record<number, string> = {
-  1: "text-red-500",
-  2: "text-orange-500",
+  1: "text-orange-500",
+  2: "text-amber-500",
   3: "text-yellow-500",
   4: "text-lime-500",
   5: "text-green-500",

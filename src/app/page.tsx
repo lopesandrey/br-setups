@@ -1,65 +1,282 @@
-import Image from "next/image";
+"use client";
 
-export default function Home() {
+import Link from "next/link";
+import { Flag, Download, Upload, Star, Users, Zap, Search } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { useAuth } from "@/hooks/useAuth";
+
+/**
+ * Landing Page
+ * Main entry point for the BR Setups platform
+ */
+export default function LandingPage() {
+  const { user, isLoading } = useAuth();
+  const isLoggedIn = !isLoading && !!user;
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <div className="min-h-screen bg-background">
+      {/* Hero Section */}
+      <header className="relative overflow-hidden">
+        {/* Background gradient */}
+        <div className="absolute inset-0 bg-gradient-to-br from-primary/20 via-background to-background" />
+
+        {/* Navigation */}
+        <nav className="relative z-10 container mx-auto px-4 py-6">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <div className="h-10 w-10 rounded-lg bg-primary flex items-center justify-center">
+                <Flag className="h-6 w-6 text-primary-foreground" />
+              </div>
+              <span className="text-2xl font-bold">BR Setups</span>
+            </div>
+            <div className="flex items-center gap-4">
+              {isLoggedIn ? (
+                <>
+                  <Link href="/setups">
+                    <Button variant="ghost">Buscar Setups</Button>
+                  </Link>
+                  <Link href="/upload">
+                    <Button>Enviar Setup</Button>
+                  </Link>
+                </>
+              ) : (
+                <>
+                  <Link href="/login">
+                    <Button variant="ghost">Entrar</Button>
+                  </Link>
+                  <Link href="/register">
+                    <Button>Cadastrar</Button>
+                  </Link>
+                </>
+              )}
+            </div>
+          </div>
+        </nav>
+
+        {/* Hero content */}
+        <div className="relative z-10 container mx-auto px-4 py-20 md:py-32">
+          <div className="max-w-3xl">
+            <h1 className="text-4xl md:text-6xl font-bold leading-tight mb-6">
+              Compartilhe seus{" "}
+              <span className="text-primary">setups de corrida</span> com a
+              comunidade
+            </h1>
+            <p className="text-xl text-muted-foreground mb-8">
+              A plataforma onde pilotos de simuladores de corrida compartilham e
+              descobrem as melhores configurações de carros para cada pista e
+              condição.
+            </p>
+            <div className="flex flex-col sm:flex-row gap-4">
+              {isLoggedIn ? (
+                <>
+                  <Link href="/upload">
+                    <Button size="lg" className="w-full sm:w-auto">
+                      <Upload className="h-5 w-5 mr-2" />
+                      Enviar Setup
+                    </Button>
+                  </Link>
+                  <Link href="/setups">
+                    <Button
+                      size="lg"
+                      variant="outline"
+                      className="w-full sm:w-auto"
+                    >
+                      <Search className="h-5 w-5 mr-2" />
+                      Buscar Setups
+                    </Button>
+                  </Link>
+                </>
+              ) : (
+                <>
+                  <Link href="/register">
+                    <Button size="lg" className="w-full sm:w-auto">
+                      <Upload className="h-5 w-5 mr-2" />
+                      Comece a compartilhar
+                    </Button>
+                  </Link>
+                  <Link href="/login">
+                    <Button
+                      size="lg"
+                      variant="outline"
+                      className="w-full sm:w-auto"
+                    >
+                      <Download className="h-5 w-5 mr-2" />
+                      Baixar setups
+                    </Button>
+                  </Link>
+                </>
+              )}
+            </div>
+          </div>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
+      </header>
+
+      {/* Features Section */}
+      <section className="py-20 bg-muted/30">
+        <div className="container mx-auto px-4">
+          <div className="text-center mb-16">
+            <h2 className="text-3xl md:text-4xl font-bold mb-4">
+              Tudo que você precisa para evoluir
+            </h2>
+            <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
+              Encontre setups validados pela comunidade para os principais
+              simuladores de corrida
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            <FeatureCard
+              icon={Download}
+              title="Download Rápido"
+              description="Baixe setups prontos para usar no seu simulador favorito em segundos."
             />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+            <FeatureCard
+              icon={Upload}
+              title="Compartilhe Conhecimento"
+              description="Publique seus setups e ajude outros pilotos a melhorarem seus tempos."
+            />
+            <FeatureCard
+              icon={Star}
+              title="Avaliações da Comunidade"
+              description="Confie nos setups mais bem avaliados pela comunidade de pilotos."
+            />
+            <FeatureCard
+              icon={Users}
+              title="Comunidade Ativa"
+              description="Conecte-se com pilotos do mundo todo e troque experiências."
+            />
+            <FeatureCard
+              icon={Zap}
+              title="Filtros Inteligentes"
+              description="Encontre exatamente o setup que você precisa por simulador, carro e pista."
+            />
+            <FeatureCard
+              icon={Flag}
+              title="Multi-Simulador"
+              description="Suporte para ACC, iRacing, rFactor 2, Gran Turismo e muito mais."
+            />
+          </div>
         </div>
-      </main>
+      </section>
+
+      {/* Simulators Section */}
+      <section className="py-20">
+        <div className="container mx-auto px-4">
+          <div className="text-center mb-16">
+            <h2 className="text-3xl md:text-4xl font-bold mb-4">
+              Simuladores Suportados
+            </h2>
+            <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
+              Encontre setups para os simuladores mais populares do mercado
+            </p>
+          </div>
+
+          <div className="flex flex-wrap justify-center gap-4">
+            {[
+              "Assetto Corsa Competizione",
+              "Assetto Corsa",
+              "iRacing",
+              "rFactor 2",
+              "Automobilista 2",
+              "Le Mans Ultimate",
+              "F1 Series (EA Sports)",
+              "Gran Turismo 7",
+            ].map((sim) => (
+              <div
+                key={sim}
+                className="px-6 py-3 rounded-full bg-muted/50 border border-border text-sm font-medium"
+              >
+                {sim}
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* CTA Section */}
+      <section className="py-20 bg-primary/10">
+        <div className="container mx-auto px-4 text-center">
+          <h2 className="text-3xl md:text-4xl font-bold mb-4">
+            {isLoggedIn ? "Explore a comunidade!" : "Pronto para começar?"}
+          </h2>
+          <p className="text-lg text-muted-foreground mb-8 max-w-2xl mx-auto">
+            {isLoggedIn
+              ? "Busque setups da comunidade ou compartilhe seus próprios setups com outros pilotos."
+              : "Cadastre-se gratuitamente e tenha acesso a milhares de setups compartilhados pela comunidade de pilotos de simuladores."}
+          </p>
+          <div className="flex flex-col sm:flex-row justify-center gap-4">
+            {isLoggedIn ? (
+              <>
+                <Link href="/setups">
+                  <Button size="lg">Buscar Setups</Button>
+                </Link>
+                <Link href="/upload">
+                  <Button size="lg" variant="outline">
+                    Enviar Setup
+                  </Button>
+                </Link>
+              </>
+            ) : (
+              <>
+                <Link href="/register">
+                  <Button size="lg">Criar conta grátis</Button>
+                </Link>
+                <Link href="/login">
+                  <Button size="lg" variant="outline">
+                    Já tenho conta
+                  </Button>
+                </Link>
+              </>
+            )}
+          </div>
+        </div>
+      </section>
+
+      {/* Footer */}
+      <footer className="py-12 border-t">
+        <div className="container mx-auto px-4">
+          <div className="flex flex-col md:flex-row items-center justify-between gap-4">
+            <div className="flex items-center gap-2">
+              <div className="h-8 w-8 rounded-lg bg-primary flex items-center justify-center">
+                <Flag className="h-4 w-4 text-primary-foreground" />
+              </div>
+              <span className="font-bold">BR Setups</span>
+            </div>
+            <p className="text-sm text-muted-foreground">
+              © {new Date().getFullYear()} BR Setups. Feito com ❤️ para a
+              comunidade de sim racing.
+            </p>
+          </div>
+        </div>
+      </footer>
     </div>
   );
 }
+
+// Feature card component
+interface FeatureCardProps {
+  icon: React.ComponentType<{ className?: string }>;
+  title: string;
+  description: string;
+}
+
+const FeatureCard = ({ icon: Icon, title, description }: FeatureCardProps) => (
+  <Card className="bg-card/50 border-border/50 hover:border-primary/50 transition-colors">
+    <CardHeader>
+      <div className="h-12 w-12 rounded-lg bg-primary/10 flex items-center justify-center mb-4">
+        <Icon className="h-6 w-6 text-primary" />
+      </div>
+      <CardTitle className="text-xl">{title}</CardTitle>
+    </CardHeader>
+    <CardContent>
+      <CardDescription className="text-base">{description}</CardDescription>
+    </CardContent>
+  </Card>
+);

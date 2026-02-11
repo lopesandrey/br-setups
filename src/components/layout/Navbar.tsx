@@ -11,16 +11,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import {
-  Flag,
-  Upload,
-  Search,
-  User,
-  LogOut,
-  Settings,
-  Menu,
-  X,
-} from "lucide-react";
+import { Flag, Upload, Search, User, LogOut, Menu, X } from "lucide-react";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
 
@@ -57,7 +48,7 @@ export const Navbar = () => {
               <Flag className="h-5 w-5 text-primary-foreground" />
             </div>
             <span className="hidden font-bold text-xl sm:inline-block">
-              Racing Setups
+              BR Setups
             </span>
           </Link>
 
@@ -113,12 +104,6 @@ export const Navbar = () => {
                     <Link href="/profile" className="cursor-pointer">
                       <User className="h-4 w-4 mr-2" />
                       Meu Perfil
-                    </Link>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem asChild>
-                    <Link href="/profile/setups" className="cursor-pointer">
-                      <Settings className="h-4 w-4 mr-2" />
-                      Meus Setups
                     </Link>
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />

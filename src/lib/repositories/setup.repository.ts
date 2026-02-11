@@ -31,14 +31,47 @@ export const transformSetup = (row: SetupRow): Setup => ({
 });
 
 /**
- * Transforms a database setup details row to SetupWithAuthor type
+ * Profile data from join query
+ */
+interface ProfileJoinData {
+  id: string;
+  name: string;
+  country: string;
+}
+
+/**
+ * Row type with profiles join (from Supabase query)
+ */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type SetupWithProfilesJoin = SetupRow & { profiles: ProfileJoinData | any };
+
+/**
+ * Transforms a database setup with joined profiles data to SetupWithAuthor type
  */
 export const transformSetupWithAuthor = (
+  row: SetupWithProfilesJoin,
+): SetupWithAuthor => {
+  // Handle nested profiles data from Supabase join
+  const profiles = row.profiles;
+  const authorName = profiles?.name || "Anônimo";
+  const authorCountry = profiles?.country || "";
+
+  return {
+    ...transformSetup(row),
+    authorName,
+    authorCountry,
+  };
+};
+
+/**
+ * Transforms a database setup details row (from view) to SetupWithAuthor type
+ */
+export const transformSetupDetailsRow = (
   row: SetupDetailsRow,
 ): SetupWithAuthor => ({
   ...transformSetup(row),
-  authorName: row.author_name,
-  authorCountry: row.author_country,
+  authorName: row.author_name || "Anônimo",
+  authorCountry: row.author_country || "",
 });
 
 /**

@@ -19,8 +19,8 @@ export const useLoginViewModel = () => {
     try {
       const result = await loginMutation.mutateAsync(data);
 
-      // Redirect to dashboard or intended page
-      const redirectTo = result?.redirectTo || "/dashboard";
+      // Redirect to setups or intended page
+      const redirectTo = result?.redirectTo || "/setups";
       router.push(redirectTo);
       router.refresh(); // Refresh server components to get new session
     } catch {

@@ -90,7 +90,7 @@ export const loginUser = async (data: LoginData): Promise<AuthResult> => {
 
     return {
       success: true,
-      redirectTo: "/dashboard",
+      redirectTo: "/setups",
     };
   } catch (error) {
     console.error("Login error:", error);
@@ -266,7 +266,7 @@ export const exchangeCodeForSession = async (
 
     return {
       success: true,
-      redirectTo: "/dashboard",
+      redirectTo: "/setups",
     };
   } catch (error) {
     console.error("Code exchange error:", error);

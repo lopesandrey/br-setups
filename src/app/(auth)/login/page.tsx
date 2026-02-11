@@ -1,10 +1,14 @@
+import { LoginForm } from "@/components/features/auth/LoginForm";
+
+export const metadata = {
+  title: "Login - Racing Setups",
+  description: "Entre na sua conta para acessar seus setups",
+};
+
 export default function LoginPage() {
   return (
-    <div className="flex min-h-screen items-center justify-center">
-      <div className="text-center">
-        <h1 className="text-2xl font-bold">Login</h1>
-        <p className="text-muted-foreground">Em desenvolvimento</p>
-      </div>
+    <div className="flex min-h-screen items-center justify-center p-4 bg-gradient-to-b from-background to-muted">
+      <LoginForm />
     </div>
   );
 }

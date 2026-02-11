@@ -39,6 +39,8 @@ Initial setup of the Racing Setup Sharing Platform project infrastructure includ
 - `react-hook-form` - Form handling
 - `@hookform/resolvers` - Zod resolver for react-hook-form
 - `zustand` - State management
+- `axios` - HTTP client for API calls
+- `@tanstack/react-query` - Data fetching and caching
 - `clsx`, `tailwind-merge`, `class-variance-authority` - CSS utilities
 - `lucide-react` - Icon library
 - `sonner` - Toast notifications

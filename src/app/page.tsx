@@ -1,8 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { Flag, Download, Upload, Star, Users, Zap, Search } from "lucide-react";
+import Image from "next/image";
+import { Download, Upload, Star, Users, Zap, Flag, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import logoImg from "@/assets/logo.png";
 import {
   Card,
   CardContent,
@@ -30,11 +32,13 @@ export default function LandingPage() {
         {/* Navigation */}
         <nav className="relative z-10 container mx-auto px-4 py-6">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <div className="h-10 w-10 rounded-lg bg-primary flex items-center justify-center">
-                <Flag className="h-6 w-6 text-primary-foreground" />
-              </div>
-              <span className="text-2xl font-bold">BR Setups</span>
+            <div className="flex items-center">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={logoImg.src}
+                alt="BR Setups"
+                className="h-14 w-auto object-contain"
+              />
             </div>
             <div className="flex items-center gap-4">
               {isLoggedIn ? (
@@ -243,15 +247,17 @@ export default function LandingPage() {
       <footer className="py-12 border-t">
         <div className="container mx-auto px-4">
           <div className="flex flex-col md:flex-row items-center justify-between gap-4">
-            <div className="flex items-center gap-2">
-              <div className="h-8 w-8 rounded-lg bg-primary flex items-center justify-center">
-                <Flag className="h-4 w-4 text-primary-foreground" />
-              </div>
-              <span className="font-bold">BR Setups</span>
+            <div className="flex items-center">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={logoImg.src}
+                alt="BR Setups"
+                className="h-10 w-auto object-contain"
+              />
             </div>
             <p className="text-sm text-muted-foreground">
-              © {new Date().getFullYear()} BR Setups. Feito com ❤️ para a
-              comunidade de sim racing.
+              © {new Date().getFullYear()} BR Setups. Feito para a comunidade de
+              sim racing.
             </p>
           </div>
         </div>

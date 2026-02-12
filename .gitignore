@@ -30,12 +30,9 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# env files
+# env files - NENHUM arquivo .env deve ser commitado
 .env
-.env.local
-.env.*.local
-
-# Keep .env.example for reference
+.env.*
 !.env.example
 
 # vercel
@@ -47,3 +44,7 @@ next-env.d.ts
 
 # Local uploads (development only)
 .uploads/
+uploads/
+
+# Docker
+.docker

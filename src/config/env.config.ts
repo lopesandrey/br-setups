@@ -17,11 +17,23 @@ export const getEnvironment = (): Environment => {
 };
 
 /**
+ * Check if running inside Docker container
+ */
+export const isDockerEnvironment = (): boolean => {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
+  return url.includes("host.docker.internal");
+};
+
+/**
  * Check if running with local Supabase
  */
 export const isLocalSupabase = (): boolean => {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
-  return url.includes("127.0.0.1") || url.includes("localhost");
+  return (
+    url.includes("127.0.0.1") ||
+    url.includes("localhost") ||
+    url.includes("host.docker.internal")
+  );
 };
 
 /**
@@ -120,5 +132,6 @@ export const env = {
     isDev: process.env.NODE_ENV === "development",
     isProd: process.env.NODE_ENV === "production",
     isLocal: isLocalSupabase(),
+    isDocker: isDockerEnvironment(),
   },
 } as const;

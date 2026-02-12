@@ -1,0 +1,78 @@
+# ============================================
+# BR Setups - Docker Ignore File
+# ============================================
+# Files and directories to exclude from Docker build context
+# ============================================
+
+# Dependencies
+node_modules
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Next.js
+.next
+out
+
+# Build outputs
+dist
+build
+
+# Environment files (use env_file in docker-compose)
+.env
+.env.*
+!.env.example
+!.env.development
+!.env.production.example
+
+# IDE
+.idea
+.vscode
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Git
+.git
+.gitignore
+
+# Docker
+Dockerfile*
+docker-compose*.yml
+.docker
+.dockerignore
+
+# Documentation
+*.md
+!README.md
+docs/
+
+# Tests
+__tests__
+*.test.ts
+*.test.tsx
+*.spec.ts
+*.spec.tsx
+coverage
+.nyc_output
+
+# Supabase (runs on host)
+supabase/.branches
+supabase/.temp
+
+# Local uploads (mounted as volume)
+uploads/
+
+# Misc
+*.log
+*.tmp
+.turbo
+.vercel
+.husky
+
+# Development tools
+plans/
+.eslintcache

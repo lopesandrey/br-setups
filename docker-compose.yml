@@ -1,0 +1,85 @@
+# ============================================
+# BR Setups - Development Environment
+# ============================================
+# This docker-compose file is for local development.
+# It runs the Next.js app in a container with hot-reload.
+# Supabase runs via CLI on the host machine.
+#
+# Usage:
+#   1. Start Supabase first: npm run supabase:start
+#   2. Start this: docker-compose up
+#   Or use: make dev
+# ============================================
+
+services:
+  # ============================================
+  # Next.js Application
+  # ============================================
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: development
+    container_name: br-setups-dev
+    restart: unless-stopped
+
+    # Volume mounts for hot-reload
+    volumes:
+      # Mount source code for hot-reload
+      - .:/app
+      # Prevent overwriting node_modules
+      - /app/node_modules
+      # Persist .next build cache
+      - next_cache:/app/.next
+      # Local uploads directory
+      - ./uploads:/app/uploads
+
+    # Environment variables
+    # Use .env.local (create from .env.example)
+    env_file:
+      - .env.local
+
+    # Additional environment variables
+    environment:
+      - NODE_ENV=development
+      - WATCHPACK_POLLING=true
+      - CHOKIDAR_USEPOLLING=true
+
+    # Expose port
+    ports:
+      - "3000:3000"
+
+    # Use host network to access Supabase on host
+    # Comment this out and use ports if you have issues
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+    # Health check
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "wget",
+          "--no-verbose",
+          "--tries=1",
+          "--spider",
+          "http://localhost:3000/api/health",
+        ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+    # Logging
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+# ============================================
+# Volumes
+# ============================================
+volumes:
+  next_cache:
+    driver: local

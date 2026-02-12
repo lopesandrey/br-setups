@@ -1,18 +1,40 @@
 # Local Development Setup
 
-This guide explains how to run the Racing Setup Sharing Platform with a local Supabase instance instead of the remote cloud database.
+This guide explains how to run the BR Setups platform with a local Supabase instance instead of the remote cloud database.
 
 ## Prerequisites
 
-1. **Docker Desktop** - Required for local Supabase
+1. **Docker Desktop** - Required for local Supabase and Docker development
    - Download from [docker.com](https://www.docker.com/products/docker-desktop/)
    - Make sure Docker is running before starting Supabase
 
-2. **Node.js 18+** - For running Next.js
+2. **Node.js 20+** - For running Next.js (if not using Docker)
+
+3. **Make** - For running Makefile commands (pre-installed on macOS/Linux)
 
 ## Quick Start
 
-### Option 1: Local Supabase (Recommended for Development)
+### Option 1: Docker Development (Recommended) 🐳
+
+The easiest way to start development with hot-reload:
+
+```bash
+# Start everything (Supabase + App in Docker)
+make dev
+
+# Or with npm
+npm run docker:dev
+```
+
+This will:
+
+1. Start Supabase locally via CLI
+2. Start Next.js in a Docker container with hot-reload
+3. Everything is ready at http://localhost:3000
+
+### Option 2: Native Development
+
+Run Next.js directly on your machine (without Docker):
 
 ```bash
 # 1. Start local Supabase (requires Docker)
@@ -25,7 +47,7 @@ npm run dev
 npm run dev:local
 ```
 
-### Option 2: Remote Supabase (Production-like)
+### Option 3: Remote Supabase (Production-like)
 
 ```bash
 # Just run Next.js with remote Supabase credentials in .env.local
@@ -76,7 +98,36 @@ NEXT_PUBLIC_APP_NAME=Racing Setups
 NEXT_PUBLIC_ENVIRONMENT=production
 ```
 
-## Supabase Commands
+## Available Commands
+
+### Makefile Commands (Recommended)
+
+Run `make help` to see all commands. Main ones:
+
+| Command          | Description                             |
+| ---------------- | --------------------------------------- |
+| `make dev`       | Start full development (Supabase + App) |
+| `make dev-up`    | Start app container only                |
+| `make dev-down`  | Stop app container                      |
+| `make dev-logs`  | View app logs                           |
+| `make dev-shell` | Access container shell                  |
+| `make db-start`  | Start Supabase                          |
+| `make db-stop`   | Stop Supabase                           |
+| `make db-reset`  | Reset database                          |
+| `make db-studio` | Open Supabase Studio                    |
+| `make prod`      | Build & start production                |
+| `make clean`     | Remove containers                       |
+
+### NPM Scripts
+
+| Command               | Description              |
+| --------------------- | ------------------------ |
+| `npm run dev`         | Start Next.js locally    |
+| `npm run dev:local`   | Start Supabase + Next.js |
+| `npm run docker:dev`  | Start Docker development |
+| `npm run docker:prod` | Start Docker production  |
+
+### Supabase Commands
 
 | Command                   | Description                            |
 | ------------------------- | -------------------------------------- |
@@ -141,7 +192,21 @@ View captured emails at: http://127.0.0.1:54324
 Error: Cannot connect to the Docker daemon
 ```
 
-**Solution:** Start Docker Desktop before running `supabase:start`
+**Solution:** Start Docker Desktop before running `supabase:start` or `make dev`
+
+### Container can't connect to Supabase
+
+```
+Error: ECONNREFUSED 127.0.0.1:54321
+```
+
+**Solution:**
+
+1. Make sure Supabase is running: `make db-status`
+2. Check `.env.development` uses `host.docker.internal` instead of `localhost`:
+   ```
+   NEXT_PUBLIC_SUPABASE_URL=http://host.docker.internal:54321
+   ```
 
 ### Port already in use
 
@@ -149,7 +214,15 @@ Error: Cannot connect to the Docker daemon
 Error: Port 54321 is already in use
 ```
 
-**Solution:** Stop any existing Supabase instance with `npm run supabase:stop`
+**Solution:** Stop any existing Supabase instance with `npm run supabase:stop` or `make db-stop`
+
+### Hot-reload not working in Docker
+
+**Solution:**
+
+1. Make sure volumes are mounted correctly in `docker-compose.yml`
+2. Check `WATCHPACK_POLLING=true` is set
+3. Try rebuilding: `make dev-build`
 
 ### Migrations failed
 
@@ -157,11 +230,42 @@ Error: Port 54321 is already in use
 Error: migration failed
 ```
 
-**Solution:** Check SQL syntax in migration files, then run `npm run supabase:reset`
+**Solution:** Check SQL syntax in migration files, then run `npm run supabase:reset` or `make db-reset`
 
-## Switching Between Local and Remote
+## Switching Between Environments
 
-1. **To use local:** Copy `.env.development.local` to `.env.local`
-2. **To use remote:** Update `.env.local` with your cloud credentials
+### Local (Docker) Development
+
+```bash
+# Uses .env.development automatically
+make dev
+```
+
+### Local (Native) Development
+
+```bash
+# Copy local env
+cp .env.development .env.local
+
+# Start
+npm run dev:local
+```
+
+### Remote Supabase
+
+```bash
+# Edit .env.local with cloud credentials
+nano .env.local
+
+# Start
+npm run dev
+```
 
 The app automatically detects which Supabase instance you're using based on the URL.
+
+## Docker Documentation
+
+For more detailed Docker information, see:
+
+- [`docker/README.md`](docker/README.md) - Complete Docker documentation
+- [`Makefile`](Makefile) - All available commands

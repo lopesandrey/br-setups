@@ -76,14 +76,7 @@ export async function PATCH(
     const body = await request.json();
 
     // Validate allowed fields
-    const allowedFields = [
-      "title",
-      "description",
-      "simulator",
-      "car",
-      "track",
-      "conditions",
-    ];
+    const allowedFields = ["title", "description", "simulator", "car", "track"];
     const updateData: Record<string, unknown> = {};
 
     for (const field of allowedFields) {

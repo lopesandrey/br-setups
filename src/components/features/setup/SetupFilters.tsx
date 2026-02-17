@@ -11,7 +11,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Search, X, SlidersHorizontal } from "lucide-react";
-import { SIMULATORS, SETUP_CONDITIONS } from "@/constants/simulators.constants";
+import { SIMULATORS } from "@/constants/simulators.constants";
 import type {
   SetupListFilters,
   SortBy,
@@ -120,31 +120,6 @@ export const SetupFilters = ({
           value={filters.track}
           onChange={(e) => onFilterChange("track", e.target.value)}
         />
-      </div>
-
-      {/* Conditions */}
-      <div className="space-y-2">
-        <Label>Condições</Label>
-        <div className="flex flex-wrap gap-2">
-          {SETUP_CONDITIONS.map((condition) => {
-            const isSelected = filters.conditions.includes(condition.id);
-            return (
-              <Button
-                key={condition.id}
-                variant={isSelected ? "default" : "outline"}
-                size="sm"
-                onClick={() => {
-                  const newConditions = isSelected
-                    ? filters.conditions.filter((c) => c !== condition.id)
-                    : [...filters.conditions, condition.id];
-                  onFilterChange("conditions", newConditions);
-                }}
-              >
-                {condition.label}
-              </Button>
-            );
-          })}
-        </div>
       </div>
 
       {/* Sort */}

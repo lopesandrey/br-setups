@@ -23,9 +23,6 @@ export async function GET(request: Request) {
       minRating: searchParams.get("minRating")
         ? parseFloat(searchParams.get("minRating")!)
         : undefined,
-      conditions: searchParams.get("conditions")
-        ? searchParams.get("conditions")!.split(",")
-        : undefined,
     };
 
     // Parse pagination and sorting
@@ -121,8 +118,6 @@ export async function POST(request: Request) {
       simulator: validated.data.simulator,
       car: validated.data.car,
       track: validated.data.track,
-      conditions: validated.data
-        .conditions as import("@/types").SetupCondition[],
       fileUrl: validated.data.fileUrl,
       fileName: validated.data.fileName,
       fileSize: validated.data.fileSize,

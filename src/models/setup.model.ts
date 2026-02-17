@@ -50,7 +50,6 @@ export interface SetupListFilters {
   track?: string;
   search?: string;
   minRating?: number;
-  conditions?: string[];
   page?: number;
   pageSize?: number;
   sortBy?: string;
@@ -224,7 +223,6 @@ export const createSetup = async (data: {
   simulator: string;
   car: string;
   track: string;
-  conditions?: string[];
   fileName: string;
   fileSize: number;
   fileType: string;
@@ -246,8 +244,6 @@ export const listSetups = async (
   if (filters.track) params.append("track", filters.track);
   if (filters.search) params.append("search", filters.search);
   if (filters.minRating) params.append("minRating", String(filters.minRating));
-  if (filters.conditions?.length)
-    params.append("conditions", filters.conditions.join(","));
   if (filters.page) params.append("page", String(filters.page));
   if (filters.pageSize) params.append("pageSize", String(filters.pageSize));
   if (filters.sortBy) params.append("sortBy", filters.sortBy);
@@ -290,7 +286,6 @@ export const updateSetup = async (
     simulator?: string;
     car?: string;
     track?: string;
-    conditions?: string[];
   },
 ): Promise<ApiResponse<Setup>> => {
   return http.patch(API_ROUTES.SETUPS.DETAIL(id), data);

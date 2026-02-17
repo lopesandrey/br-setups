@@ -29,7 +29,6 @@ export interface SetupFormData {
   simulator: string;
   car: string;
   track: string;
-  conditions?: string[];
 }
 
 /**

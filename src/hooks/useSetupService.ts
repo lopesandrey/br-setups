@@ -76,7 +76,6 @@ export const useCreateSetup = () => {
       simulator: string;
       car: string;
       track: string;
-      conditions?: string[];
       fileName: string;
       fileSize: number;
       fileType: string;
@@ -113,7 +112,6 @@ export const useUpdateSetup = () => {
         simulator?: string;
         car?: string;
         track?: string;
-        conditions?: string[];
       };
     }) => {
       const result = await setupModel.updateSetup(id, data);

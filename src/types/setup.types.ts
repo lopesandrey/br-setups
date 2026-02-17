@@ -1,16 +1,4 @@
 /**
- * Setup conditions type
- */
-export type SetupCondition =
-  | "dry"
-  | "wet"
-  | "qualifying"
-  | "race"
-  | "practice"
-  | "hot_track"
-  | "cold_track";
-
-/**
  * Setup type (from setups table)
  */
 export interface Setup {
@@ -21,7 +9,6 @@ export interface Setup {
   simulator: string;
   car: string;
   track: string;
-  conditions: SetupCondition[];
   fileUrl: string;
   fileName: string;
   fileSize: number;
@@ -51,7 +38,6 @@ export interface SetupInsert {
   simulator: string;
   car: string;
   track: string;
-  conditions?: SetupCondition[];
   fileUrl: string;
   fileName: string;
   fileSize: number;
@@ -67,7 +53,6 @@ export interface SetupUpdate {
   simulator?: string;
   car?: string;
   track?: string;
-  conditions?: SetupCondition[];
 }
 
 /**
@@ -81,7 +66,6 @@ export interface SetupRow {
   simulator: string;
   car: string;
   track: string;
-  conditions: SetupCondition[];
   file_url: string;
   file_name: string;
   file_size: number;
@@ -108,7 +92,6 @@ export interface SetupFilters {
   simulator?: string;
   car?: string;
   track?: string;
-  conditions?: SetupCondition[];
   minRating?: number;
   userId?: string;
   search?: string;

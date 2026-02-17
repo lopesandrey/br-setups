@@ -61,25 +61,6 @@ export const SIMULATORS: Simulator[] = [
 ];
 
 /**
- * Setup condition options
- */
-export interface SetupConditionOption {
-  id: string;
-  label: string;
-  labelEn: string;
-}
-
-export const SETUP_CONDITIONS: SetupConditionOption[] = [
-  { id: "dry", label: "Seco", labelEn: "Dry" },
-  { id: "wet", label: "Molhado", labelEn: "Wet" },
-  { id: "qualifying", label: "Quali", labelEn: "Qualifying" },
-  { id: "race", label: "Corrida", labelEn: "Race" },
-  { id: "practice", label: "Treino", labelEn: "Practice" },
-  { id: "hot_track", label: "Pista quente", labelEn: "Hot Track" },
-  { id: "cold_track", label: "Pista fria", labelEn: "Cold Track" },
-];
-
-/**
  * Get simulator by ID
  */
 export const getSimulatorById = (id: string): Simulator | undefined => {
@@ -93,12 +74,4 @@ export const getSimulatorByName = (name: string): Simulator | undefined => {
   return SIMULATORS.find(
     (sim) => sim.name.toLowerCase() === name.toLowerCase(),
   );
-};
-
-/**
- * Get condition label by ID
- */
-export const getConditionLabel = (id: string): string => {
-  const condition = SETUP_CONDITIONS.find((c) => c.id === id);
-  return condition?.label || id;
 };

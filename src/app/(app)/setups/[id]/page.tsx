@@ -88,7 +88,6 @@ export default function SetupDetailPage() {
         isDownloading={viewModel.isDownloading}
         isDeleting={viewModel.isDeleting}
         onDownload={viewModel.downloadSetup}
-        onEdit={viewModel.goToEdit}
         onDelete={() => setShowDeleteDialog(true)}
         onBack={viewModel.goBack}
       />

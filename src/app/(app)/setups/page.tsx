@@ -39,7 +39,6 @@ export default function SetupsPage() {
         track: filters.track || "",
         search: filters.search || "",
         minRating: filters.minRating || 0,
-        conditions: filters.conditions || [],
       });
     },
     [viewModel],

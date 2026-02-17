@@ -65,13 +65,6 @@ export const useSetupDetailViewModel = (setupId: string) => {
     router.push("/setups");
   }, [router]);
 
-  /**
-   * Navigate to edit page
-   */
-  const goToEdit = useCallback(() => {
-    router.push(`/setups/${setupId}/edit`);
-  }, [router, setupId]);
-
   return {
     // State from React Query
     setup: setup || null,
@@ -88,7 +81,6 @@ export const useSetupDetailViewModel = (setupId: string) => {
     downloadSetup,
     deleteSetup,
     goBack,
-    goToEdit,
     refresh: refetch,
   };
 };

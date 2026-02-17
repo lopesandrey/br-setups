@@ -11,6 +11,7 @@ import { Badge } from "@/components/ui/badge";
 import { Download, User, MapPin, Clock, Car, Flag } from "lucide-react";
 import type { SetupWithAuthor } from "@/types";
 import { RatingDisplay } from "@/components/features/rating/RatingDisplay";
+import { FavoriteButton } from "@/components/features/user/FavoriteButton";
 
 interface SetupCardProps {
   setup: SetupWithAuthor;
@@ -55,13 +56,14 @@ export const SetupCard = ({ setup }: SetupCardProps) => {
             <h3 className="font-semibold text-lg line-clamp-2 flex-1 group-hover:text-primary transition-colors">
               {setup.title}
             </h3>
-            <div className="shrink-0">
+            <div className="shrink-0 flex items-center gap-1">
               <RatingDisplay
                 average={setup.ratingAverage}
                 count={setup.ratingCount}
                 size="sm"
                 compact
               />
+              <FavoriteButton setupId={setup.id} size="sm" />
             </div>
           </div>
           <Badge variant="secondary" className="w-fit">
@@ -81,22 +83,6 @@ export const SetupCard = ({ setup }: SetupCardProps) => {
               <span className="line-clamp-1">{setup.track}</span>
             </div>
           </div>
-
-          {/* Conditions */}
-          {setup.conditions && setup.conditions.length > 0 && (
-            <div className="flex flex-wrap gap-1">
-              {setup.conditions.slice(0, 3).map((condition) => (
-                <Badge key={condition} variant="outline" className="text-xs">
-                  {condition}
-                </Badge>
-              ))}
-              {setup.conditions.length > 3 && (
-                <Badge variant="outline" className="text-xs">
-                  +{setup.conditions.length - 3}
-                </Badge>
-              )}
-            </div>
-          )}
 
           {/* Description */}
           {setup.description && (

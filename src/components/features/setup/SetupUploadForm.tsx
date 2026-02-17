@@ -31,19 +31,6 @@ import { FileUpload } from "@/components/shared/FileUpload";
 import { SIMULATORS } from "@/constants/app.constants";
 
 /**
- * Common conditions for setups
- */
-const CONDITIONS = [
-  { value: "dry", label: "Pista Seca" },
-  { value: "wet", label: "Pista Molhada" },
-  { value: "qualifying", label: "Qualifying" },
-  { value: "race", label: "Corrida" },
-  { value: "practice", label: "Treino" },
-  { value: "hot_track", label: "Pista Quente" },
-  { value: "cold_track", label: "Pista Fria" },
-] as const;
-
-/**
  * Setup upload form component
  * Uses MVVM pattern - View only, logic in ViewModel
  */
@@ -77,26 +64,13 @@ export const SetupUploadForm = () => {
       simulator: "",
       car: "",
       track: "",
-      conditions: [],
     },
   });
 
   const selectedSimulator = watch("simulator");
-  const selectedConditions = watch("conditions");
 
   const onSubmit = (data: SetupFormData) => {
     submitSetup(data);
-  };
-
-  /**
-   * Toggle condition selection
-   */
-  const toggleCondition = (conditionValue: string) => {
-    const current = selectedConditions || [];
-    const updated = current.includes(conditionValue)
-      ? current.filter((c: string) => c !== conditionValue)
-      : [...current, conditionValue];
-    setValue("conditions", updated);
   };
 
   // Success state
@@ -210,7 +184,9 @@ export const SetupUploadForm = () => {
               </SelectContent>
             </Select>
             {errors.simulator && (
-              <p className="text-sm text-destructive">{errors.simulator.message}</p>
+              <p className="text-sm text-destructive">
+                {errors.simulator.message}
+              </p>
             )}
           </div>
 
@@ -244,29 +220,6 @@ export const SetupUploadForm = () => {
             )}
           </div>
 
-          {/* Conditions */}
-          <div className="space-y-2">
-            <Label>Condições</Label>
-            <div className="flex flex-wrap gap-2">
-              {CONDITIONS.map((condition) => (
-                <Button
-                  key={condition.value}
-                  type="button"
-                  variant={
-                    selectedConditions?.includes(condition.value)
-                      ? "default"
-                      : "outline"
-                  }
-                  size="sm"
-                  onClick={() => toggleCondition(condition.value)}
-                  disabled={isLoading}
-                >
-                  {condition.label}
-                </Button>
-              ))}
-            </div>
-          </div>
-
           {/* Upload Progress */}
           {isLoading && (
             <div className="space-y-2">
@@ -290,7 +243,7 @@ export const SetupUploadForm = () => {
           )}
         </CardContent>
 
-        <CardFooter className="flex flex-col space-y-4">
+        <CardFooter className="flex flex-col space-y-4 pt-6">
           <Button
             type="submit"
             className="w-full"
@@ -300,8 +253,12 @@ export const SetupUploadForm = () => {
           </Button>
 
           <p className="text-sm text-center text-muted-foreground">
+            <Link href="/upload/batch" className="text-primary hover:underline">
+              Enviar múltiplos setups (ZIP)
+            </Link>
+            {" • "}
             <Link href="/setups" className="text-primary hover:underline">
-              Voltar para lista de setups
+              Ver setups
             </Link>
           </p>
         </CardFooter>

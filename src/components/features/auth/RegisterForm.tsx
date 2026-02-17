@@ -174,7 +174,9 @@ export const RegisterForm = () => {
               </SelectContent>
             </Select>
             {errors.country && (
-              <p className="text-sm text-destructive">{errors.country.message}</p>
+              <p className="text-sm text-destructive">
+                {errors.country.message}
+              </p>
             )}
           </div>
 
@@ -190,7 +192,9 @@ export const RegisterForm = () => {
               {...register("password")}
             />
             {errors.password && (
-              <p className="text-sm text-destructive">{errors.password.message}</p>
+              <p className="text-sm text-destructive">
+                {errors.password.message}
+              </p>
             )}
             <p className="text-xs text-muted-foreground">
               Mínimo 8 caracteres, com maiúscula, minúscula e número
@@ -216,7 +220,7 @@ export const RegisterForm = () => {
           </div>
         </CardContent>
 
-        <CardFooter className="flex flex-col space-y-4">
+        <CardFooter className="flex flex-col space-y-4 pt-6">
           <Button type="submit" className="w-full" disabled={isLoading}>
             {isLoading ? "Criando conta..." : "Criar conta"}
           </Button>

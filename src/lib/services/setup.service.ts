@@ -45,7 +45,6 @@ export interface SetupFilters {
   userId?: string;
   search?: string;
   minRating?: number;
-  conditions?: string[];
 }
 
 /**
@@ -190,9 +189,6 @@ export const listSetups = async (
     }
     if (filters.minRating && filters.minRating > 0) {
       query = query.gte("rating_average", filters.minRating);
-    }
-    if (filters.conditions && filters.conditions.length > 0) {
-      query = query.contains("conditions", filters.conditions);
     }
     if (filters.search) {
       query = query.textSearch("search_vector", filters.search);

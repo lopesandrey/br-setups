@@ -7,7 +7,7 @@ export const metadata = {
 
 export default function LoginPage() {
   return (
-    <div className="flex min-h-screen items-center justify-center p-4 bg-gradient-to-b from-background to-muted">
+    <div className="flex min-h-screen items-center justify-center p-4 pt-8 bg-gradient-to-b from-background to-muted">
       <LoginForm />
     </div>
   );

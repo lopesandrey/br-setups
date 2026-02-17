@@ -13,7 +13,6 @@ export interface SetupListFilters {
   track: string;
   search: string;
   minRating: number;
-  conditions: string[];
 }
 
 /**
@@ -28,7 +27,6 @@ const DEFAULT_FILTERS: SetupListFilters = {
   track: "",
   search: "",
   minRating: 0,
-  conditions: [],
 };
 
 /**
@@ -46,7 +44,6 @@ const toApiFilters = (
   track: filters.track || undefined,
   search: filters.search || undefined,
   minRating: filters.minRating || undefined,
-  conditions: filters.conditions.length > 0 ? filters.conditions : undefined,
   page,
   pageSize,
   sortBy,

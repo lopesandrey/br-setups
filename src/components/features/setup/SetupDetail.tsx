@@ -13,14 +13,13 @@ import {
   FileText,
   HardDrive,
   ArrowLeft,
-  Pencil,
   Trash2,
   Loader2,
 } from "lucide-react";
 import type { SetupWithAuthor } from "@/types";
-import { getConditionLabel } from "@/constants/simulators.constants";
 import { SetupRating } from "./SetupRating";
 import { RatingDisplay } from "@/components/features/rating/RatingDisplay";
+import { FavoriteButton } from "@/components/features/user/FavoriteButton";
 
 interface SetupDetailProps {
   setup: SetupWithAuthor;
@@ -28,7 +27,6 @@ interface SetupDetailProps {
   isDownloading: boolean;
   isDeleting: boolean;
   onDownload: () => void;
-  onEdit: () => void;
   onDelete: () => void;
   onBack: () => void;
 }
@@ -81,7 +79,6 @@ export const SetupDetail = ({
   isDownloading,
   isDeleting,
   onDownload,
-  onEdit,
   onDelete,
   onBack,
 }: SetupDetailProps) => {
@@ -127,6 +124,7 @@ export const SetupDetail = ({
 
         {/* Actions */}
         <div className="flex items-center gap-2">
+          <FavoriteButton setupId={setup.id} variant="button" />
           <Button onClick={onDownload} disabled={isDownloading} size="lg">
             {isDownloading ? (
               <Loader2 className="h-5 w-5 mr-2 animate-spin" />
@@ -136,24 +134,18 @@ export const SetupDetail = ({
             Download
           </Button>
           {isOwner && (
-            <>
-              <Button variant="outline" onClick={onEdit}>
-                <Pencil className="h-4 w-4 mr-2" />
-                Editar
-              </Button>
-              <Button
-                variant="destructive"
-                onClick={onDelete}
-                disabled={isDeleting}
-              >
-                {isDeleting ? (
-                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                ) : (
-                  <Trash2 className="h-4 w-4 mr-2" />
-                )}
-                Excluir
-              </Button>
-            </>
+            <Button
+              variant="destructive"
+              onClick={onDelete}
+              disabled={isDeleting}
+            >
+              {isDeleting ? (
+                <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+              ) : (
+                <Trash2 className="h-4 w-4 mr-2" />
+              )}
+              Excluir
+            </Button>
           )}
         </div>
       </div>
@@ -177,24 +169,6 @@ export const SetupDetail = ({
               )}
             </CardContent>
           </Card>
-
-          {/* Conditions */}
-          {setup.conditions && setup.conditions.length > 0 && (
-            <Card>
-              <CardHeader>
-                <CardTitle>Condições</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="flex flex-wrap gap-2">
-                  {setup.conditions.map((condition) => (
-                    <Badge key={condition} variant="outline">
-                      {getConditionLabel(condition)}
-                    </Badge>
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
-          )}
         </div>
 
         {/* Right column - Info cards */}

@@ -18,7 +18,6 @@ export const transformSetup = (row: SetupRow): Setup => ({
   simulator: row.simulator,
   car: row.car,
   track: row.track,
-  conditions: row.conditions || [],
   fileUrl: row.file_url,
   fileName: row.file_name,
   fileSize: row.file_size,
@@ -94,7 +93,6 @@ export const toSetupInsertRow = (
   simulator: data.simulator,
   car: data.car,
   track: data.track,
-  conditions: data.conditions || [],
   file_url: data.fileUrl,
   file_name: data.fileName,
   file_size: data.fileSize,
@@ -107,16 +105,10 @@ export const toSetupInsertRow = (
 export const toSetupUpdateRow = (
   data: SetupUpdate,
 ): Partial<
-  Pick<
-    SetupRow,
-    "title" | "description" | "simulator" | "car" | "track" | "conditions"
-  >
+  Pick<SetupRow, "title" | "description" | "simulator" | "car" | "track">
 > => {
   const row: Partial<
-    Pick<
-      SetupRow,
-      "title" | "description" | "simulator" | "car" | "track" | "conditions"
-    >
+    Pick<SetupRow, "title" | "description" | "simulator" | "car" | "track">
   > = {};
 
   if (data.title !== undefined) row.title = data.title;
@@ -124,7 +116,6 @@ export const toSetupUpdateRow = (
   if (data.simulator !== undefined) row.simulator = data.simulator;
   if (data.car !== undefined) row.car = data.car;
   if (data.track !== undefined) row.track = data.track;
-  if (data.conditions !== undefined) row.conditions = data.conditions;
 
   return row;
 };

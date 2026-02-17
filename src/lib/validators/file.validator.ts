@@ -169,7 +169,6 @@ export const setupUploadSchema = z.object({
   simulator: z.string().min(1, "Selecione o simulador"),
   car: z.string().min(1, "Informe o carro"),
   track: z.string().min(1, "Informe a pista"),
-  conditions: z.array(z.string()).optional().default([]),
 });
 
 /**

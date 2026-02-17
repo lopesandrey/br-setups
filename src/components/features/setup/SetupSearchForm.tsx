@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -22,9 +22,8 @@ import {
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
 import { Badge } from "@/components/ui/badge";
-import { Checkbox } from "@/components/ui/checkbox";
-import { SIMULATORS, SETUP_CONDITIONS } from "@/constants/simulators.constants";
-import type { SetupFilters, SetupCondition } from "@/types";
+import { SIMULATORS } from "@/constants/simulators.constants";
+import type { SetupFilters } from "@/types";
 
 // Validation schema
 const searchSchema = z.object({
@@ -33,7 +32,6 @@ const searchSchema = z.object({
   track: z.string().min(1, "Informe a pista"),
   search: z.string().optional(),
   minRating: z.number().min(0).max(5).optional(),
-  conditions: z.array(z.string()).optional(),
 });
 
 type SearchFormData = z.infer<typeof searchSchema>;
@@ -54,9 +52,6 @@ export const SetupSearchForm = ({
   initialFilters,
 }: SetupSearchFormProps) => {
   const [showAdvanced, setShowAdvanced] = useState(false);
-  const [selectedConditions, setSelectedConditions] = useState<string[]>(
-    initialFilters?.conditions || [],
-  );
 
   const {
     register,
@@ -73,22 +68,10 @@ export const SetupSearchForm = ({
       car: initialFilters?.car || "",
       track: initialFilters?.track || "",
       minRating: initialFilters?.minRating || undefined,
-      conditions: initialFilters?.conditions || [],
     },
   });
 
   const selectedSimulator = watch("simulator");
-
-  const handleConditionToggle = useCallback(
-    (condition: string, checked: boolean) => {
-      const newConditions = checked
-        ? [...selectedConditions, condition]
-        : selectedConditions.filter((c) => c !== condition);
-      setSelectedConditions(newConditions);
-      setValue("conditions", newConditions);
-    },
-    [selectedConditions, setValue],
-  );
 
   const onSubmit = (data: SearchFormData) => {
     const filters: SetupFilters = {
@@ -97,10 +80,6 @@ export const SetupSearchForm = ({
       car: data.car || undefined,
       track: data.track || undefined,
       minRating: data.minRating || undefined,
-      conditions:
-        selectedConditions.length > 0
-          ? (selectedConditions as SetupCondition[])
-          : undefined,
     };
     onSearch(filters);
   };
@@ -112,17 +91,13 @@ export const SetupSearchForm = ({
       car: "",
       track: "",
       minRating: undefined,
-      conditions: [],
     });
-    setSelectedConditions([]);
   };
 
   // Count only advanced filters (not required ones)
-  const activeFilterCount = [
-    watch("search"),
-    watch("minRating"),
-    selectedConditions.length > 0,
-  ].filter(Boolean).length;
+  const activeFilterCount = [watch("search"), watch("minRating")].filter(
+    Boolean,
+  ).length;
 
   return (
     <Card>
@@ -252,30 +227,6 @@ export const SetupSearchForm = ({
                     <SelectItem value="2">2+ estrelas</SelectItem>
                   </SelectContent>
                 </Select>
-              </div>
-
-              {/* Conditions filter */}
-              <div className="space-y-2">
-                <Label>Condições</Label>
-                <div className="grid grid-cols-2 gap-2">
-                  {SETUP_CONDITIONS.map((condition) => (
-                    <div key={condition.id} className="flex items-center gap-2">
-                      <Checkbox
-                        id={`condition-${condition.id}`}
-                        checked={selectedConditions.includes(condition.id)}
-                        onCheckedChange={(checked: boolean) =>
-                          handleConditionToggle(condition.id, checked)
-                        }
-                      />
-                      <label
-                        htmlFor={`condition-${condition.id}`}
-                        className="text-sm cursor-pointer"
-                      >
-                        {condition.label}
-                      </label>
-                    </div>
-                  ))}
-                </div>
               </div>
             </CollapsibleContent>
           </Collapsible>

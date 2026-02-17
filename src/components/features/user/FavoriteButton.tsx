@@ -83,9 +83,17 @@ export const FavoriteButton = ({
     );
   }
 
+  // Button size mapping
+  const buttonSizes = {
+    sm: "sm" as const,
+    md: "default" as const,
+    lg: "lg" as const,
+  };
+
   return (
     <Button
       variant={isFavorited ? "default" : "outline"}
+      size={buttonSizes[size]}
       className={cn(
         isFavorited && "bg-emerald-500 hover:bg-emerald-600",
         className,
@@ -93,7 +101,9 @@ export const FavoriteButton = ({
       onClick={handleClick}
       disabled={isLoading}
     >
-      <Heart className={cn("h-4 w-4 mr-2", isFavorited && "fill-current")} />
+      <Heart
+        className={cn(iconSizes[size], "mr-2", isFavorited && "fill-current")}
+      />
       {isFavorited ? "Favoritado" : "Favoritar"}
     </Button>
   );

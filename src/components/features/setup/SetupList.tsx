@@ -2,7 +2,13 @@
 
 import { SetupCard } from "./SetupCard";
 import { Button } from "@/components/ui/button";
-import { ChevronLeft, ChevronRight, Loader2 } from "lucide-react";
+import {
+  ChevronLeft,
+  ChevronRight,
+  Heart,
+  Loader2,
+  Search,
+} from "lucide-react";
 import type { SetupWithAuthor } from "@/types";
 
 interface SetupListProps {
@@ -16,11 +22,15 @@ interface SetupListProps {
   hasPrevPage: boolean;
   onNextPage: () => void;
   onPrevPage: () => void;
+  showingFavorites?: boolean;
+  isAuthenticated?: boolean;
+  hasRequiredFilters?: boolean;
 }
 
 /**
  * SetupList component
  * Displays a grid of setup cards with pagination
+ * Shows favorites for authenticated users, search results after filtering
  */
 export const SetupList = ({
   setups,
@@ -33,6 +43,9 @@ export const SetupList = ({
   hasPrevPage,
   onNextPage,
   onPrevPage,
+  showingFavorites = false,
+  isAuthenticated = false,
+  hasRequiredFilters = false,
 }: SetupListProps) => {
   // Loading state
   if (isLoading && setups.length === 0) {
@@ -55,7 +68,34 @@ export const SetupList = ({
     );
   }
 
-  // Empty state
+  // No filters applied state (for non-authenticated users)
+  if (!isAuthenticated && !hasRequiredFilters) {
+    return (
+      <div className="flex flex-col items-center justify-center py-12 text-center">
+        <Search className="h-12 w-12 text-muted-foreground mb-4" />
+        <p className="text-lg font-medium">Selecione os filtros para buscar</p>
+        <p className="text-muted-foreground mt-1">
+          Escolha simulador, carro e pista para encontrar setups
+        </p>
+      </div>
+    );
+  }
+
+  // Empty favorites state
+  if (showingFavorites && isEmpty) {
+    return (
+      <div className="flex flex-col items-center justify-center py-12 text-center">
+        <Heart className="h-12 w-12 text-muted-foreground mb-4" />
+        <p className="text-lg font-medium">Nenhum favorito ainda</p>
+        <p className="text-muted-foreground mt-1">
+          Use os filtros acima para encontrar setups e adicione aos seus
+          favoritos!
+        </p>
+      </div>
+    );
+  }
+
+  // Empty search results state
   if (isEmpty) {
     return (
       <div className="flex flex-col items-center justify-center py-12 text-center">

@@ -76,10 +76,18 @@ export const useFavoriteIds = () => {
   });
 };
 
+interface FavoriteSetupsOptions {
+  page?: number;
+  limit?: number;
+  enabled?: boolean;
+}
+
 /**
  * Hook to get user's favorite setups with details
  */
-export const useFavoriteSetups = (page: number = 1, limit: number = 10) => {
+export const useFavoriteSetups = (options: FavoriteSetupsOptions = {}) => {
+  const { page = 1, limit = 12, enabled = true } = options;
+
   return useQuery({
     queryKey: userKeys.favoriteSetups(page),
     queryFn: async () => {
@@ -89,6 +97,7 @@ export const useFavoriteSetups = (page: number = 1, limit: number = 10) => {
       }
       return response.data;
     },
+    enabled,
   });
 };
 

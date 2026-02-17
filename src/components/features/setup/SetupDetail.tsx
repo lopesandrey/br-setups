@@ -124,7 +124,7 @@ export const SetupDetail = ({
 
         {/* Actions */}
         <div className="flex items-center gap-2">
-          <FavoriteButton setupId={setup.id} variant="button" />
+          <FavoriteButton setupId={setup.id} variant="button" size="lg" />
           <Button onClick={onDownload} disabled={isDownloading} size="lg">
             {isDownloading ? (
               <Loader2 className="h-5 w-5 mr-2 animate-spin" />
@@ -136,6 +136,7 @@ export const SetupDetail = ({
           {isOwner && (
             <Button
               variant="destructive"
+              size="lg"
               onClick={onDelete}
               disabled={isDeleting}
             >

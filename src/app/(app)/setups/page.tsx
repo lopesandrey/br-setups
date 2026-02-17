@@ -15,12 +15,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Loader2, Search, AlertCircle } from "lucide-react";
-import type { SetupFilters } from "@/types";
+import { Loader2, Search, AlertCircle, Heart } from "lucide-react";
+import type { SetupFilters, SetupWithAuthor } from "@/types";
 
 /**
  * Setups list page
- * Requires user to search before showing results
+ * Shows favorites for authenticated users by default, search results after filtering
  */
 export default function SetupsPage() {
   const [hasSearched, setHasSearched] = useState(false);
@@ -52,8 +52,8 @@ export default function SetupsPage() {
     [viewModel],
   );
 
-  // Render search-first state (before any search)
-  if (!hasSearched) {
+  // For non-authenticated users who haven't searched yet, show search-first state
+  if (!hasSearched && !viewModel.isAuthenticated) {
     return (
       <div className="container mx-auto py-8">
         <div className="max-w-2xl mx-auto space-y-8">
@@ -85,7 +85,7 @@ export default function SetupsPage() {
     );
   }
 
-  // Render results state (after search)
+  // Render main page (favorites or search results)
   return (
     <div className="container mx-auto py-8">
       <div className="flex flex-col lg:flex-row gap-6">
@@ -103,65 +103,82 @@ export default function SetupsPage() {
           {/* Results header */}
           <div className="flex items-center justify-between mb-6">
             <div>
-              <h2 className="text-2xl font-bold">Resultados</h2>
-              <p className="text-sm text-muted-foreground">
-                {viewModel.total} setup{viewModel.total !== 1 ? "s" : ""}{" "}
-                encontrado{viewModel.total !== 1 ? "s" : ""}
-              </p>
+              {viewModel.showingFavorites ? (
+                <>
+                  <h2 className="text-2xl font-bold flex items-center gap-2">
+                    <Heart className="h-6 w-6 text-red-500 fill-red-500" />
+                    Meus Favoritos
+                  </h2>
+                  <p className="text-sm text-muted-foreground">
+                    {viewModel.total} setup{viewModel.total !== 1 ? "s" : ""}{" "}
+                    favoritado{viewModel.total !== 1 ? "s" : ""}
+                  </p>
+                </>
+              ) : (
+                <>
+                  <h2 className="text-2xl font-bold">Resultados</h2>
+                  <p className="text-sm text-muted-foreground">
+                    {viewModel.total} setup{viewModel.total !== 1 ? "s" : ""}{" "}
+                    encontrado{viewModel.total !== 1 ? "s" : ""}
+                  </p>
+                </>
+              )}
             </div>
 
-            {/* Sort selector */}
-            <Select value={viewModel.sortBy} onValueChange={handleSortChange}>
-              <SelectTrigger className="w-48">
-                <SelectValue placeholder="Ordenar por" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="created_at">Mais recentes</SelectItem>
-                <SelectItem value="downloads">Mais baixados</SelectItem>
-                <SelectItem value="rating_average">Melhor avaliados</SelectItem>
-              </SelectContent>
-            </Select>
+            {/* Sort selector - only show when not showing favorites */}
+            {!viewModel.showingFavorites && (
+              <Select value={viewModel.sortBy} onValueChange={handleSortChange}>
+                <SelectTrigger className="w-48">
+                  <SelectValue placeholder="Ordenar por" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="created_at">Mais recentes</SelectItem>
+                  <SelectItem value="downloads">Mais baixados</SelectItem>
+                  <SelectItem value="rating_average">
+                    Melhor avaliados
+                  </SelectItem>
+                </SelectContent>
+              </Select>
+            )}
           </div>
 
-          {/* Missing required filters state */}
-          {!viewModel.hasRequiredFilters && (
-            <div className="flex flex-col items-center justify-center py-12 text-center">
-              <Search className="h-12 w-12 text-muted-foreground mb-4" />
-              <h3 className="text-lg font-semibold">
-                Preencha os campos obrigatórios
-              </h3>
-              <p className="text-muted-foreground">
-                Para buscar setups, é necessário informar o simulador, carro e
-                pista.
-              </p>
-            </div>
-          )}
-
           {/* Loading state */}
-          {viewModel.hasRequiredFilters && viewModel.isLoading && (
+          {viewModel.isLoading && (
             <div className="flex items-center justify-center py-12">
               <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
             </div>
           )}
 
           {/* Error state */}
-          {viewModel.hasRequiredFilters &&
-            viewModel.error &&
-            !viewModel.isLoading && (
+          {viewModel.error && !viewModel.isLoading && (
+            <div className="flex flex-col items-center justify-center py-12 text-center">
+              <AlertCircle className="h-12 w-12 text-destructive mb-4" />
+              <h3 className="text-lg font-semibold">Erro ao carregar setups</h3>
+              <p className="text-muted-foreground mb-4">{viewModel.error}</p>
+              <Button onClick={() => viewModel.refresh()}>
+                Tentar novamente
+              </Button>
+            </div>
+          )}
+
+          {/* Empty favorites state */}
+          {viewModel.showingFavorites &&
+            !viewModel.isLoading &&
+            !viewModel.error &&
+            viewModel.setups.length === 0 && (
               <div className="flex flex-col items-center justify-center py-12 text-center">
-                <AlertCircle className="h-12 w-12 text-destructive mb-4" />
-                <h3 className="text-lg font-semibold">
-                  Erro ao carregar setups
-                </h3>
-                <p className="text-muted-foreground mb-4">{viewModel.error}</p>
-                <Button onClick={() => viewModel.refresh()}>
-                  Tentar novamente
-                </Button>
+                <Heart className="h-12 w-12 text-muted-foreground mb-4" />
+                <h3 className="text-lg font-semibold">Nenhum favorito ainda</h3>
+                <p className="text-muted-foreground">
+                  Use os filtros acima para encontrar setups e adicione aos seus
+                  favoritos!
+                </p>
               </div>
             )}
 
-          {/* Empty state */}
-          {viewModel.hasRequiredFilters &&
+          {/* Empty search results state */}
+          {!viewModel.showingFavorites &&
+            viewModel.hasRequiredFilters &&
             !viewModel.isLoading &&
             !viewModel.error &&
             viewModel.setups.length === 0 && (
@@ -176,14 +193,29 @@ export default function SetupsPage() {
               </div>
             )}
 
+          {/* Missing required filters state (for search) */}
+          {!viewModel.showingFavorites &&
+            !viewModel.hasRequiredFilters &&
+            !viewModel.isLoading && (
+              <div className="flex flex-col items-center justify-center py-12 text-center">
+                <Search className="h-12 w-12 text-muted-foreground mb-4" />
+                <h3 className="text-lg font-semibold">
+                  Preencha os campos obrigatórios
+                </h3>
+                <p className="text-muted-foreground">
+                  Para buscar setups, é necessário informar o simulador, carro e
+                  pista.
+                </p>
+              </div>
+            )}
+
           {/* Results grid */}
-          {viewModel.hasRequiredFilters &&
-            !viewModel.isLoading &&
+          {!viewModel.isLoading &&
             !viewModel.error &&
             viewModel.setups.length > 0 && (
               <>
                 <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-                  {viewModel.setups.map((setup) => (
+                  {viewModel.setups.map((setup: SetupWithAuthor) => (
                     <SetupCard key={setup.id} setup={setup} />
                   ))}
                 </div>

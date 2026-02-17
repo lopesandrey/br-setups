@@ -4,11 +4,13 @@
  */
 
 import { createServerSupabaseClient } from "@/lib/db/supabase-server";
+import { transformSetupWithAuthor } from "@/lib/repositories/setup.repository";
 import type {
   Profile,
   ProfileRow,
   ProfileUpdate,
   UserProfileWithStats,
+  SetupWithAuthor,
 } from "@/types";
 
 /**
@@ -263,7 +265,7 @@ export const getUserFavoriteSetups = async (
   userId: string,
   page: number = 1,
   limit: number = 10,
-) => {
+): Promise<{ setups: SetupWithAuthor[]; total: number }> => {
   const supabase = await createServerSupabaseClient();
   const offset = (page - 1) * limit;
 
@@ -275,7 +277,7 @@ export const getUserFavoriteSetups = async (
       created_at,
       setups (
         *,
-        profiles!inner(name, country)
+        profiles!setups_user_id_fkey(name, country)
       )
     `,
       { count: "exact" },
@@ -289,13 +291,17 @@ export const getUserFavoriteSetups = async (
     return { setups: [], total: 0 };
   }
 
-  // Extract setups from the join
-  const setups = data
-    ?.map((fav: { setups: unknown }) => fav.setups)
-    .filter(Boolean);
+  // Extract setups from the join and transform to camelCase
+
+  const setups: SetupWithAuthor[] = (data || [])
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    .map((fav: { setups: any }) => fav.setups)
+    .filter(Boolean)
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    .map((setup: any) => transformSetupWithAuthor(setup));
 
   return {
-    setups: setups || [],
+    setups,
     total: count || 0,
   };
 };

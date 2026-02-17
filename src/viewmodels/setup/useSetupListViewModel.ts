@@ -2,7 +2,10 @@
 
 import { useState, useCallback, useMemo } from "react";
 import { useSetups } from "@/hooks/useSetupService";
+import { useFavoriteSetups } from "@/hooks/useUser";
+import { useAuth } from "@/hooks/useAuth";
 import type { SetupListFilters as ModelFilters } from "@/models/setup.model";
+import type { SetupWithAuthor } from "@/types";
 
 /**
  * Filter state for setup list
@@ -53,11 +56,16 @@ const toApiFilters = (
 /**
  * Setup List ViewModel
  * Handles setup listing with filters, sorting, and pagination
+ * Shows favorites by default for authenticated users, then search results after filtering
  * Uses React Query for data fetching
  */
 export const useSetupListViewModel = (
   initialFilters?: Partial<SetupListFilters>,
 ) => {
+  // Auth state
+  const { user, isLoading: isAuthLoading } = useAuth();
+  const isAuthenticated = Boolean(user);
+
   const [filters, setFilters] = useState<SetupListFilters>({
     ...DEFAULT_FILTERS,
     ...initialFilters,
@@ -80,11 +88,60 @@ export const useSetupListViewModel = (
     [filters.simulator, filters.car, filters.track],
   );
 
-  // Use React Query hook - only enabled when required filters are set
-  const { data, isLoading, isFetching, error, refetch } = useSetups(
-    apiFilters,
-    { enabled: hasRequiredFilters },
+  // Determine if we should show favorites (authenticated + no filters applied)
+  const shouldShowFavorites = useMemo(
+    () => isAuthenticated && !hasRequiredFilters,
+    [isAuthenticated, hasRequiredFilters],
   );
+
+  // Use React Query hook for search results - only enabled when required filters are set
+  const {
+    data: searchData,
+    isLoading: isSearchLoading,
+    isFetching: isSearchFetching,
+    error: searchError,
+    refetch: refetchSearch,
+  } = useSetups(apiFilters, { enabled: hasRequiredFilters });
+
+  // Use React Query hook for favorites - only enabled for authenticated users without filters
+  const {
+    data: favoritesData,
+    isLoading: isFavoritesLoading,
+    isFetching: isFavoritesFetching,
+    error: favoritesError,
+    refetch: refetchFavorites,
+  } = useFavoriteSetups({
+    page,
+    limit: pageSize,
+    enabled: shouldShowFavorites,
+  });
+
+  // Unified data based on current mode (favorites vs search)
+  const currentData = useMemo(() => {
+    if (shouldShowFavorites) {
+      return {
+        setups: (favoritesData?.setups || []) as SetupWithAuthor[],
+        total: favoritesData?.pagination?.total || 0,
+        page: favoritesData?.pagination?.page || page,
+        pageSize: favoritesData?.pagination?.limit || pageSize,
+        totalPages: favoritesData?.pagination?.totalPages || 0,
+      };
+    }
+    return {
+      setups: (searchData?.setups || []) as SetupWithAuthor[],
+      total: searchData?.total || 0,
+      page: searchData?.page || page,
+      pageSize: searchData?.pageSize || pageSize,
+      totalPages: searchData?.totalPages || 0,
+    };
+  }, [shouldShowFavorites, favoritesData, searchData, page, pageSize]);
+
+  const isLoading = shouldShowFavorites ? isFavoritesLoading : isSearchLoading;
+  const isFetching = shouldShowFavorites
+    ? isFavoritesFetching
+    : isSearchFetching;
+  const error = shouldShowFavorites ? favoritesError : searchError;
+  const refetch = shouldShowFavorites ? refetchFavorites : refetchSearch;
 
   /**
    * Update a single filter
@@ -118,21 +175,21 @@ export const useSetupListViewModel = (
    */
   const goToPage = useCallback(
     (newPage: number) => {
-      const totalPages = data?.totalPages || 1;
+      const totalPages = currentData.totalPages || 1;
       const targetPage = Math.max(1, Math.min(newPage, totalPages));
       setPage(targetPage);
     },
-    [data?.totalPages],
+    [currentData.totalPages],
   );
 
   /**
    * Go to next page
    */
   const nextPage = useCallback(() => {
-    if (data && page < data.totalPages) {
+    if (page < currentData.totalPages) {
       setPage((p) => p + 1);
     }
-  }, [data, page]);
+  }, [currentData.totalPages, page]);
 
   /**
    * Go to previous page
@@ -160,13 +217,13 @@ export const useSetupListViewModel = (
 
   // Computed values
   const hasNextPage = useMemo(
-    () => (data ? page < data.totalPages : false),
-    [data, page],
+    () => page < currentData.totalPages,
+    [currentData.totalPages, page],
   );
   const hasPrevPage = useMemo(() => page > 1, [page]);
   const isEmpty = useMemo(
-    () => !isLoading && !isFetching && data?.setups.length === 0,
-    [isLoading, isFetching, data?.setups.length],
+    () => !isLoading && !isFetching && currentData.setups.length === 0,
+    [isLoading, isFetching, currentData.setups.length],
   );
   const hasFilters = useMemo(
     () =>
@@ -178,11 +235,11 @@ export const useSetupListViewModel = (
 
   return {
     // State from React Query
-    setups: data?.setups || [],
-    total: data?.total || 0,
-    page: data?.page || page,
-    pageSize: data?.pageSize || pageSize,
-    totalPages: data?.totalPages || 0,
+    setups: currentData.setups,
+    total: currentData.total,
+    page: currentData.page,
+    pageSize: currentData.pageSize,
+    totalPages: currentData.totalPages,
     isLoading: isLoading || isFetching,
     error: error ? (error as Error).message : null,
 
@@ -197,6 +254,8 @@ export const useSetupListViewModel = (
     isEmpty,
     hasFilters,
     hasRequiredFilters,
+    showingFavorites: shouldShowFavorites,
+    isAuthenticated,
 
     // Actions
     updateFilter,

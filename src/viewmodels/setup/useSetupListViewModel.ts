@@ -63,7 +63,7 @@ export const useSetupListViewModel = (
   initialFilters?: Partial<SetupListFilters>,
 ) => {
   // Auth state
-  const { user, isLoading: isAuthLoading } = useAuth();
+  const { user } = useAuth();
   const isAuthenticated = Boolean(user);
 
   const [filters, setFilters] = useState<SetupListFilters>({

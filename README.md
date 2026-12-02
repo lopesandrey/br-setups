@@ -1,133 +1,128 @@
-# 🏁 BR Setups
+# BR Setups
 
-Plataforma para compartilhamento de setups de carros de simuladores de corrida.
+A platform for sharing car setups for racing simulators. The interface is in Brazilian Portuguese, aimed at the Brazilian sim racing community.
 
 ![Next.js](https://img.shields.io/badge/Next.js-16+-black?logo=next.js)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5+-blue?logo=typescript)
 ![Supabase](https://img.shields.io/badge/Supabase-PostgreSQL-green?logo=supabase)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind-CSS-38B2AC?logo=tailwind-css)
 
-## ✨ Funcionalidades
+## Features
 
-- 🔐 **Autenticação** - Cadastro, login e verificação de email
-- 📤 **Upload de Setups** - Envie seus setups com validação de arquivos
-- 🔍 **Busca Avançada** - Filtre por simulador, carro e pista
-- ⭐ **Sistema de Avaliação** - Avalie setups de 1 a 5 estrelas
-- ❤️ **Favoritos** - Salve seus setups preferidos
-- 👤 **Perfil de Usuário** - Gerencie seus setups e avaliações
+- **Authentication** - Sign up, log in and email verification (Supabase Auth)
+- **Setup upload** - Upload setups, one at a time or in batches, with file validation
+- **Search** - Filter by simulator, car and track
+- **Ratings** - Rate setups from 1 to 5 stars
+- **Favorites** - Save the setups you like
+- **User profile** - Manage your own setups and ratings
 
-## 🛠 Tech Stack
+## Tech stack
 
-| Categoria          | Tecnologia                       |
-| ------------------ | -------------------------------- |
-| **Framework**      | Next.js 16+ (App Router)         |
-| **Linguagem**      | TypeScript (strict mode)         |
-| **Banco de Dados** | Supabase (PostgreSQL)            |
-| **Autenticação**   | Supabase Auth                    |
-| **Storage**        | Cloudflare R2 / Supabase Storage |
-| **Estilização**    | Tailwind CSS + shadcn/ui         |
-| **Estado**         | React Query + Zustand            |
-| **Validação**      | Zod + React Hook Form            |
+| Category       | Technology                                    |
+| -------------- | --------------------------------------------- |
+| Framework      | Next.js 16 (App Router), React 19             |
+| Language       | TypeScript (strict mode)                      |
+| Database       | Supabase (PostgreSQL)                         |
+| Authentication | Supabase Auth                                 |
+| File storage   | Cloudflare R2 (S3 API) or local storage       |
+| Styling        | Tailwind CSS + shadcn/ui                      |
+| Data fetching  | TanStack Query                                |
+| Validation     | Zod + React Hook Form                         |
 
-## 🚀 Quick Start
+## Quick start
 
-### Pré-requisitos
+### Prerequisites
 
 - Node.js 20+
-- Docker Desktop (para Supabase local)
+- Docker Desktop (for the local Supabase stack)
 
-### Desenvolvimento Local
+### Local development
 
 ```bash
-# 1. Clone o repositório
-git clone https://github.com/seu-usuario/br-setups.git
+# 1. Clone the repository
+git clone https://github.com/lopesandrey/br-setups.git
 cd br-setups
 
-# 2. Instale as dependências
+# 2. Install dependencies
 npm install
 
-# 3. Configure as variáveis de ambiente
+# 3. Configure environment variables
 cp .env.example .env.local
-# Edite .env.local com suas credenciais
+# Edit .env.local with your own values
 
-# 4. Inicie o Supabase local
+# 4. Start the local Supabase stack
 npm run supabase:start
 
-# 5. Inicie o servidor de desenvolvimento
+# 5. Start the development server
 npm run dev
 ```
 
-Acesse [http://localhost:3000](http://localhost:3000) 🎉
+Open [http://localhost:3000](http://localhost:3000).
 
-### Com Docker
+### With Docker
 
 ```bash
-# Inicia Supabase + App com hot-reload
+# Start Supabase and the app with hot reload
 make dev
 
-# Ou passo a passo:
-make db-start   # Inicia Supabase
-make dev-up     # Inicia app container
+# Or step by step:
+make db-start   # Start Supabase
+make dev-up     # Start the app container
 ```
 
-## 📁 Estrutura do Projeto
+## Project structure
 
 ```
 br-setups/
 ├── src/
-│   ├── app/              # Pages e API routes (Next.js App Router)
-│   ├── components/       # Componentes React
-│   │   ├── features/     # Componentes por feature
-│   │   ├── shared/       # Componentes reutilizáveis
+│   ├── app/              # Pages and API routes (Next.js App Router)
+│   ├── components/       # React components
+│   │   ├── features/     # Feature-specific components
+│   │   ├── shared/       # Reusable components
 │   │   ├── layout/       # Layout components
 │   │   └── ui/           # shadcn/ui components
-│   ├── viewmodels/       # MVVM - Lógica de negócio
-│   ├── models/           # MVVM - Acesso a dados
-│   ├── hooks/            # React hooks customizados
-│   ├── lib/              # Serviços, repositórios, utils
+│   ├── viewmodels/       # MVVM - business logic
+│   ├── models/           # MVVM - data access
+│   ├── hooks/            # Custom React hooks
+│   ├── lib/              # Services, repositories, utilities
 │   ├── types/            # TypeScript types
-│   └── constants/        # Constantes da aplicação
+│   └── constants/        # Application constants
 ├── supabase/
 │   └── migrations/       # SQL migrations
-├── docs/                 # Documentação
-└── docker/               # Scripts Docker
+└── docker/               # Docker scripts (see docker/README.md)
 ```
 
-## 🐳 Docker Commands
+## Architecture
 
-| Comando          | Descrição                                 |
-| ---------------- | ----------------------------------------- |
-| `make dev`       | Inicia ambiente completo (Supabase + App) |
-| `make dev-up`    | Inicia apenas o app container             |
-| `make dev-down`  | Para o app container                      |
-| `make dev-logs`  | Mostra logs do app                        |
-| `make db-start`  | Inicia Supabase local                     |
-| `make db-stop`   | Para Supabase local                       |
-| `make db-reset`  | Reset do banco de dados                   |
-| `make db-studio` | Abre Supabase Studio                      |
-| `make prod`      | Build e inicia produção                   |
+The front end follows the **MVVM** pattern (Model-View-ViewModel):
 
-## 🌐 Deploy
+- **View** (components) - rendering only, no logic
+- **ViewModel** (hooks) - business logic and state
+- **Model** (services) - data access and API calls
 
-### Vercel (Recomendado)
+The back end follows a **layered architecture**:
 
-1. Importe o repositório em [vercel.com](https://vercel.com)
-2. Configure as variáveis de ambiente
-3. Deploy! ✨
-
-Veja o guia completo: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)
-
-### Docker
-
-```bash
-# Build e inicia produção
-make prod
-
-# Ou com docker-compose
-docker compose -f docker-compose.prod.yml up -d
+```
+API route -> Service -> Repository -> Database
 ```
 
-## ⚙️ Variáveis de Ambiente
+## Docker commands
+
+| Command          | Description                                |
+| ---------------- | ------------------------------------------ |
+| `make dev`       | Start the full environment (Supabase + app) |
+| `make dev-up`    | Start only the app container               |
+| `make dev-down`  | Stop the app container                     |
+| `make dev-logs`  | Show the app logs                          |
+| `make db-start`  | Start the local Supabase stack             |
+| `make db-stop`   | Stop the local Supabase stack              |
+| `make db-reset`  | Reset the database                         |
+| `make db-studio` | Open Supabase Studio                       |
+| `make prod`      | Build and start production                 |
+
+## Environment variables
+
+See [.env.example](.env.example) for the full list with explanations.
 
 ```bash
 # Supabase
@@ -148,55 +143,32 @@ NEXT_PUBLIC_APP_NAME=BR Setups
 NEXT_PUBLIC_ENVIRONMENT=development
 ```
 
-Veja [.env.example](.env.example) para mais detalhes.
-
-## 📚 Documentação
-
-| Documento                                         | Descrição                     |
-| ------------------------------------------------- | ----------------------------- |
-| [LOCAL_DEVELOPMENT.md](docs/LOCAL_DEVELOPMENT.md) | Guia de desenvolvimento local |
-| [DEPLOYMENT.md](docs/DEPLOYMENT.md)               | Guia de deploy em produção    |
-| [docker/README.md](docker/README.md)              | Documentação Docker           |
-| [AI_implementation.md](docs/AI_implementation.md) | Guia de implementação         |
-
-## 🏗 Arquitetura
-
-O projeto segue o padrão **MVVM** (Model-View-ViewModel):
-
-- **View** (Components) - Renderização apenas, sem lógica
-- **ViewModel** (Hooks) - Lógica de negócio e estado
-- **Model** (Services) - Acesso a dados e API
-
-Backend segue **Layered Architecture**:
-
-```
-API Route → Service → Repository → Database
-```
-
-## 📝 Scripts NPM
+## npm scripts
 
 ```bash
-npm run dev          # Desenvolvimento
-npm run build        # Build de produção
-npm run start        # Inicia produção
-npm run lint         # Linter
-npm run supabase:start  # Inicia Supabase local
-npm run supabase:stop   # Para Supabase local
-npm run supabase:reset  # Reset do banco
+npm run dev             # Development server
+npm run build           # Production build
+npm run start           # Start the production build
+npm run lint            # Lint
+npm run supabase:start  # Start the local Supabase stack
+npm run supabase:stop   # Stop the local Supabase stack
+npm run supabase:reset  # Reset the database
 ```
 
-## 🤝 Contribuindo
+## Deployment
 
-1. Fork o projeto
-2. Crie sua feature branch (`git checkout -b feature/nova-feature`)
-3. Commit suas mudanças (`git commit -m 'Add nova feature'`)
-4. Push para a branch (`git push origin feature/nova-feature`)
-5. Abra um Pull Request
+The app can be deployed to any Next.js host (for example Vercel) with the environment variables above, or run in Docker:
 
-## 📄 Licença
+```bash
+make prod
+# or
+docker compose -f docker-compose.prod.yml up -d
+```
 
-Este projeto está sob a licença MIT. Veja [LICENSE](LICENSE) para mais detalhes.
+## Status
 
----
+Personal project. There are no automated tests yet.
 
-Feito com ❤️ para a comunidade de sim racing 🏎️
+## License
+
+MIT. See [LICENSE](LICENSE).
